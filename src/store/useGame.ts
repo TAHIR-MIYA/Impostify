@@ -11,6 +11,9 @@ type State = {
   custom: Word[]; used: string[]; round: Round | null;
   seconds: number; maxRevotes: number; anonymous: boolean; scores: Record<string, number>;
   stats: Stats; cats: { id: string; name: string }[];
+  sound: boolean; haptics: boolean; animations: boolean; volume: number;
+  difficulty: "all" | "easy" | "medium" | "hard";
+  profile: { name: string; avatar: string };
   set: (patch: Partial<State>) => void;
   start: () => void;
 };
@@ -18,11 +21,14 @@ type State = {
 export const useGame = create<State>()(persist((set, get) => ({
   players: [], categoryIds: ["food", "animals"], imposters: 1, custom: [], used: [], round: null,
   seconds: 120, maxRevotes: 1, anonymous: true, scores: {},
+  profile: { name: "", avatar: "🦊" },
+  difficulty: "all",
+  sound: true, haptics: true, animations: true, volume: 0.7,
   stats: {}, cats: [{ id: "custom", name: "My words" }],
   set: patch => set(patch),
   start: () => {
     const s = get();
-    const round = createRound(s.players.map(p => p.id), [...WORDS, ...s.custom], s.categoryIds, s.imposters, s.used);
+    const round = createRound(s.players.map(p => p.id), [...WORDS, ...s.custom].filter(w => s.difficulty === "all" || (w.difficulty ?? "medium") === s.difficulty), s.categoryIds, s.imposters, s.used);
     set({ round, used: [...s.used, round.word.id].slice(-60) });
   }
 }), {

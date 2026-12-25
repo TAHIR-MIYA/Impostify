@@ -5,6 +5,8 @@ import { SafeAreaView } from "react-native-safe-area-context";
 import { COLORS } from "@/theme";
 import { allCaught, isCorrectGuess, roundPoints, tally, Votes } from "@/engine/match";
 import { applyRound, statKey } from "@/engine/stats";
+import { Confetti } from "@/components/Effects";
+import { fx } from "@/services/fx";
 import { useGame } from "@/store/useGame";
 
 type Result = "survived" | "guessed" | "normal";
@@ -44,10 +46,11 @@ export default function Game() {
     const seeded = { ...stats };
     for (const p of players) seeded[statKey(p.name)] ??= { name: p.name, points: scores[p.id] ?? 0, games: 0, wins: 0, imposterWins: 0, crewWins: 0 };
     set({ scores: total, stats: applyRound(seeded, players, round.imposterIds, earned, r === "normal") });
-    setPoints(earned); setResult(r); setPhase("done");
+    fx("win"); setPoints(earned); setResult(r); setPhase("done");
   };
 
   const confirmVote = () => {
+    fx("tap");
     const next = { ...votes, [players[voter].id]: pick };
     setPick(""); setReady(false);
     if (voter + 1 < players.length) { setVotes(next); return setVoter(voter + 1); }
@@ -96,6 +99,7 @@ export default function Game() {
           {button("Lock in guess", () => guess.trim() && finish(isCorrectGuess(guess, round.word.word) ? "guessed" : "normal", correct))}
         </>}
         {phase === "done" && <>
+          <Confetti />
           {title(result === "normal" ? "The crew wins!" : "Imposters win!")}
           <Text style={s.text}>The word was {round.word.word}. Imposters: {round.imposterIds.map(name).join(", ")}</Text>
           {log.map((line, i) => <Text key={i} style={s.text}>{line}</Text>)}

@@ -5,21 +5,22 @@ import { Pressable, ScrollView, StyleSheet, Text, TextInput } from "react-native
 import { SafeAreaView } from "react-native-safe-area-context";
 import { COLORS } from "@/theme";
 import { callRoom, supabase } from "@/services/supabase";
+import { Confetti } from "@/components/Effects";
 import { useGame } from "@/store/useGame";
 
 const AVATARS = ["🐱", "🦊", "🐼", "🤖", "👽", "🧙", "🦄", "🐸"];
 
 export default function Online() {
-  const { categoryIds, imposters } = useGame();
+  const { categoryIds, imposters, profile } = useGame();
   const [roomId, setRoomId] = useState("");
   const [room, setRoom] = useState<any>(null);
   const [members, setMembers] = useState<any[]>([]);
   const [me, setMe] = useState("");
   const [secret, setSecret] = useState<any>(null);
   const [shown, setShown] = useState(false);
-  const [name, setName] = useState("");
+  const [name, setName] = useState(profile.name);
   const [code, setCode] = useState("");
-  const [avatar, setAvatar] = useState(AVATARS[0]);
+  const [avatar, setAvatar] = useState(profile.avatar);
   const [error, setError] = useState("");
   const [scores, setScores] = useState<any[]>([]);
   const [pick, setPick] = useState("");
@@ -115,6 +116,7 @@ export default function Online() {
             {button("Lock in guess", () => run({ action: "guess", roomId, word: guess }))}
           </> : <Text style={s.text}>The imposters were caught and get one guess.</Text>)}
           {room?.status === "done" && <>
+            <Confetti />
             <Text style={s.title}>{view.result === "normal" ? "The crew wins!" : "Imposters win!"}</Text>
             <Text style={s.text}>Word: {view.word}. Imposters: {view.imposterIds.map(who).join(", ")}</Text>
             {scores.map(x => <Text key={x.user_id} style={s.text}>{who(x.user_id)}: {x.points} (+{view.points[x.user_id] ?? 0})</Text>)}

@@ -4,6 +4,8 @@ import { AppState, Pressable, StyleSheet, Text, View } from "react-native";
 import { COLORS } from "@/theme";
 import { DEFAULT_CATEGORIES } from "@/data/categories";
 import { roleFor } from "@/engine/round";
+import { Pop } from "@/components/Effects";
+import { fx } from "@/services/fx";
 import { useGame } from "@/store/useGame";
 
 export default function Reveal() {
@@ -31,7 +33,7 @@ export default function Reveal() {
     <View style={s.screen}>
       <Text style={s.emoji}>{player.avatarId}</Text>
       <Text style={s.big}>Pass to {player.name}</Text>
-      {button("Reveal my role", () => setShown(true))}
+      {button("Reveal my role", () => { fx("reveal"); setShown(true); })}
     </View>
   );
   const role = roleFor(round, player.id);
@@ -39,7 +41,7 @@ export default function Reveal() {
   return (
     <View style={[s.screen, { backgroundColor: role.imposter ? COLORS.pink : COLORS.purple }]}>
       <Text style={s.light}>{category}</Text>
-      <Text style={[s.big, s.light]}>{role.imposter ? "You’re an imposter" : role.word}</Text>
+      <Pop><Text style={[s.big, s.light]}>{role.imposter ? "You’re an imposter" : role.word}</Text></Pop>
       {role.imposter && <Text style={s.light}>Hint: {role.hint}</Text>}
       {button("Hide and continue", () => { setShown(false); setIndex(index + 1); })}
     </View>

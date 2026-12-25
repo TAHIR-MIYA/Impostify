@@ -1,33 +1,37 @@
 import { router } from "expo-router";
-import { View, Text, StyleSheet, Pressable } from "react-native";
+import { Pressable, ScrollView, StyleSheet, Text } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
-import { Ionicons } from "@expo/vector-icons";
 import { COLORS } from "@/theme";
+import { fx } from "@/services/fx";
+import { useGame } from "@/store/useGame";
 
-export default function SettingsScreen() {
+export default function Settings() {
+  const { sound, haptics, animations, volume, set } = useGame();
+  const row = (label: string, press: () => void) => (
+    <Pressable key={label} style={s.row} onPress={press}><Text style={s.text}>{label}</Text></Pressable>
+  );
+  const onOff = (v: boolean) => (v ? "on" : "off");
   return (
-    <SafeAreaView style={styles.safe}>
-      <View style={styles.container}>
-        <Pressable onPress={() => router.back()} style={styles.back}><Ionicons name="arrow-back" size={22} color={COLORS.ink}/></Pressable>
-        <Text style={styles.title}>Settings</Text>
-        <Text style={styles.copy}>Audio, language, vibration and accessibility preferences will be added as the game develops.</Text>
-        <View style={styles.ruleCard}>
-          <Text style={styles.ruleTitle}>Current game rules</Text>
-          <Text style={styles.rule}>• Imposter wins by surviving OR guessing the word after being caught.</Text>
-          <Text style={styles.rule}>• Imposters receive a vague hint.</Text>
-          <Text style={styles.rule}>• The normal team must eliminate ALL imposters to win.</Text>
-        </View>
-      </View>
+    <SafeAreaView style={s.safe}>
+      <ScrollView contentContainerStyle={s.page}>
+        {row("Back", () => router.back())}
+        <Text style={s.title}>Settings</Text>
+        {row(`Sound: ${onOff(sound)}`, () => set({ sound: !sound }))}
+        {row(`Volume: ${Math.round(volume * 100)}% (tap to change)`, () => { set({ volume: volume >= 1 ? 0.1 : Math.min(1, volume + 0.3) }); fx("tap"); })}
+        {row(`Vibration: ${onOff(haptics)}`, () => set({ haptics: !haptics }))}
+        {row(`Animations: ${onOff(animations)}`, () => set({ animations: !animations }))}
+        <Text style={s.title}>Privacy</Text>
+        <Text style={s.text}>Local games stay on this device. Online games send your nickname, avatar and votes to the game’s Supabase server.</Text>
+        <Text style={s.title}>About</Text>
+        <Text style={s.text}>Impostify, a party game about finding who doesn’t know the word.</Text>
+      </ScrollView>
     </SafeAreaView>
   );
 }
-const styles = StyleSheet.create({
+const s = StyleSheet.create({
   safe: { flex: 1, backgroundColor: COLORS.background },
-  container: { padding: 24, flex: 1 },
-  back: { width: 44, height: 44, borderRadius: 14, backgroundColor: "#fff", alignItems: "center", justifyContent: "center", marginBottom: 35 },
-  title: { color: COLORS.ink, fontSize: 36, fontWeight: "900" },
-  copy: { color: COLORS.muted, fontSize: 14, lineHeight: 22, marginTop: 10 },
-  ruleCard: { backgroundColor: "#fff", borderRadius: 18, padding: 18, marginTop: 25, gap: 12 },
-  ruleTitle: { color: COLORS.ink, fontWeight: "900", fontSize: 16, marginBottom: 3 },
-  rule: { color: COLORS.muted, fontSize: 13, lineHeight: 20 }
+  page: { padding: 20, gap: 12, width: "100%", maxWidth: 560, alignSelf: "center" },
+  title: { fontSize: 26, fontWeight: "900", color: COLORS.ink, marginTop: 8 },
+  row: { backgroundColor: "#fff", borderRadius: 16, padding: 16 },
+  text: { color: COLORS.ink, fontWeight: "600", fontSize: 16 }
 });

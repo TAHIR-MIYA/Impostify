@@ -52,3 +52,10 @@ Animations, sounds, responsive web polish and Android builds.
 
 ## Notes
 Change `com.yourname.impostify` in `app.json` before creating a production Android build.
+
+## Phase 6
+Sounds, haptics, animations and settings.
+
+Android APK: `npx eas-cli login`, then `npx eas-cli build -p android --profile preview`. Add the two `EXPO_PUBLIC_SUPABASE_*` values as EAS environment variables, since `.env` is not uploaded.
+
+Web: `npx expo export -p web`, then host the `dist` folder.

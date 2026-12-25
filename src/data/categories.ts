@@ -12,5 +12,13 @@ export const DEFAULT_CATEGORIES: Category[] = [
   { id: "places", name: "Countries & Places", emoji: "🌍", description: "Countries, cities and landmarks" },
   { id: "technology", name: "Technology", emoji: "💻", description: "Devices, apps and inventions" },
   { id: "music", name: "Music & Songs", emoji: "🎵", description: "Artists, songs and instruments" },
-  { id: "mythology", name: "Mythology", emoji: "⚡", description: "Myths, legends and deities" }
+  { id: "mythology", name: "Mythology", emoji: "⚡", description: "Myths, legends and deities" },
+  { id: "famous", name: "Famous People", emoji: "🌟", description: "Leaders, stars and pioneers" },
+  { id: "vehicles", name: "Cars & Bikes", emoji: "🏍️", description: "Vehicles, models and parts" },
+  { id: "science", name: "Science", emoji: "🔬", description: "Nature, space and ideas" },
+  { id: "history", name: "History", emoji: "🏰", description: "Rulers, eras and events" },
+  { id: "brands", name: "Brands", emoji: "🏷️", description: "Companies and products" },
+  { id: "bollywood", name: "Bollywood", emoji: "🎥", description: "Stars, films and characters" },
+  { id: "cricket", name: "Cricket", emoji: "🏏", description: "Players and terms" },
+  { id: "football", name: "Football", emoji: "⚽", description: "Players, clubs and terms" }
 ];

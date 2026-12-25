@@ -3,6 +3,7 @@ import { router } from "expo-router";
 import { Pressable, ScrollView, StyleSheet, Text, TextInput, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { COLORS } from "@/theme";
+import { WORDS } from "@/data/words";
 import { DEFAULT_CATEGORIES } from "@/data/categories";
 import { maxImposters, validateName } from "@/engine/round";
 import { useGame } from "@/store/useGame";
@@ -10,7 +11,7 @@ import { useGame } from "@/store/useGame";
 const AVATARS = [..."🐶🐱🦊🐼🐸🦁🐯🐨🐵🦉🐙🦄🐲🐧🐢🤖👾👽🧙🧚🧛🧜🦸🥷🤠🥸🤡👻🎃⭐🌈🔥"];
 
 export default function SetupScreen() {
-  const { players, categoryIds, imposters, custom, cats, seconds, maxRevotes, anonymous, set, start } = useGame();
+  const { players, categoryIds, imposters, custom, difficulty, cats, seconds, maxRevotes, anonymous, set, start } = useGame();
   const [name, setName] = useState("");
   const [avatar, setAvatar] = useState(AVATARS[0]);
   const [error, setError] = useState("");
@@ -43,12 +44,14 @@ export default function SetupScreen() {
         {chip("add", "Add player", true, addPlayer)}
         <Text style={s.title}>Categories</Text>
         <View style={s.wrap}>
-          {chip("all", "Select all", false, () => set({ categoryIds: all.map(c => c.id).filter(id => !cats.some(c => c.id === id) || custom.some(w => w.categoryId === id)) }))}
-          {all.map(c => chip(c.id, `${c.emoji} ${c.name}`, categoryIds.includes(c.id), () =>
+          {chip("all", "Random / Mixed (all)", false, () => set({ categoryIds: all.map(c => c.id).filter(id => !cats.some(c => c.id === id) || custom.some(w => w.categoryId === id)) }))}
+          {all.map(c => chip(c.id, `${c.emoji} ${c.name} (${[...WORDS, ...custom].filter(w => w.categoryId === c.id).length})`, categoryIds.includes(c.id), () =>
             set({ categoryIds: categoryIds.includes(c.id) ? categoryIds.filter(x => x !== c.id) : [...categoryIds, c.id] })))}
         </View>
         {chip("manage", "Manage my words", false, () => router.push("/custom-words"))}
         {chip("board", "Scoreboard", false, () => router.push("/scoreboard"))}
+        <Text style={s.title}>Difficulty</Text>
+        <View style={s.wrap}>{(["all", "easy", "medium", "hard"] as const).map(d => chip(`d${d}`, d, d === difficulty, () => set({ difficulty: d })))}</View>
         <Text style={s.title}>Imposters</Text>
         <View style={s.wrap}>{[1, 2, 3].filter(n => n <= max).map(n => chip(`i${n}`, `${n}`, n === count, () => set({ imposters: n })))}</View>
         <Text style={s.title}>Discussion time</Text>
