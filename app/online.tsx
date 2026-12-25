@@ -1,25 +1,138 @@
+import { useEffect, useState } from "react";
 import { router } from "expo-router";
-import { View, Text, StyleSheet, Pressable } from "react-native";
+import AsyncStorage from "@react-native-async-storage/async-storage";
+import { Pressable, ScrollView, StyleSheet, Text, TextInput } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
-import { Ionicons } from "@expo/vector-icons";
 import { COLORS } from "@/theme";
+import { callRoom, supabase } from "@/services/supabase";
+import { useGame } from "@/store/useGame";
 
-export default function OnlineScreen() {
+const AVATARS = ["🐱", "🦊", "🐼", "🤖", "👽", "🧙", "🦄", "🐸"];
+
+export default function Online() {
+  const { categoryIds, imposters } = useGame();
+  const [roomId, setRoomId] = useState("");
+  const [room, setRoom] = useState<any>(null);
+  const [members, setMembers] = useState<any[]>([]);
+  const [me, setMe] = useState("");
+  const [secret, setSecret] = useState<any>(null);
+  const [shown, setShown] = useState(false);
+  const [name, setName] = useState("");
+  const [code, setCode] = useState("");
+  const [avatar, setAvatar] = useState(AVATARS[0]);
+  const [error, setError] = useState("");
+  const [scores, setScores] = useState<any[]>([]);
+  const [pick, setPick] = useState("");
+  const [voted, setVoted] = useState("");
+  const [guess, setGuess] = useState("");
+
+  useEffect(() => { AsyncStorage.getItem("room").then(id => id && setRoomId(id)); }, []);
+  useEffect(() => {
+    if (!supabase || !roomId) return;
+    const db = supabase;
+    const load = async () => {
+      const [{ data: auth }, r, p] = await Promise.all([
+        db.auth.getSession(),
+        db.from("rooms").select().eq("id", roomId).maybeSingle(),
+        db.from("room_players").select().eq("room_id", roomId).order("joined_at")
+      ]);
+      setMe(auth.session?.user.id ?? ""); setRoom(r.data); setMembers(p.data ?? []);
+      const s = await db.from("scores").select().eq("room_id", roomId).order("points", { ascending: false });
+      setScores(s.data ?? []);
+      if (r.data?.status === "lobby") { setSecret(null); setShown(false); setPick(""); setVoted(""); setGuess(""); }
+      else {
+        const own = await db.from("game_players").select("secret").eq("room_id", roomId).order("created_at", { ascending: false }).limit(1).maybeSingle();
+        setSecret(own.data?.secret ?? null);
+      }
+    };
+    const channel = db.channel(`room:${roomId}`)
+      .on("postgres_changes", { event: "*", schema: "public", table: "rooms", filter: `id=eq.${roomId}` }, load)
+      .on("postgres_changes", { event: "*", schema: "public", table: "room_players" }, load)
+      .subscribe(status => { if (status === "SUBSCRIBED") load(); });
+    load();
+    return () => { db.removeChannel(channel); };
+  }, [roomId]);
+
+  const run = async (body: object) => {
+    try {
+      setError("");
+      const res = await callRoom(body);
+      if (res.roomId) { await AsyncStorage.setItem("room", res.roomId); setRoomId(res.roomId); }
+      return true;
+    } catch (e) { setError((e as Error).message); return false; }
+  };
+  const leave = async () => {
+    await supabase?.from("room_players").delete().eq("room_id", roomId).eq("user_id", me);
+    await AsyncStorage.removeItem("room");
+    setRoomId(""); setRoom(null); setSecret(null); setMembers([]);
+  };
+  const button = (label: string, press: () => void, on = true) => (
+    <Pressable key={label} onPress={press} style={[s.button, !on && s.plain]}><Text style={[s.text, on && s.white]}>{label}</Text></Pressable>
+  );
+  const mine = members.find(m => m.user_id === me);
+  const view = room?.view ?? {};
+  const isHost = room?.host_id === me;
+  const who = (id: string) => members.find(m => m.user_id === id)?.name ?? "Player who left";
+  const ballotKey = `${view.players?.join()}:${view.ballot}:${secret?.word ?? secret?.hint}`;
+
   return (
-    <SafeAreaView style={styles.safe}>
-      <View style={styles.container}>
-        <Pressable onPress={() => router.back()} style={styles.back}><Ionicons name="arrow-back" size={22} color={COLORS.ink}/></Pressable>
-        <Ionicons name="globe" size={42} color={COLORS.green}/>
-        <Text style={styles.title}>Play online</Text>
-        <Text style={styles.copy}>Online rooms will be added after the local game is working. The online version will use private room codes and server-secured roles.</Text>
-      </View>
+    <SafeAreaView style={s.safe}>
+      <ScrollView contentContainerStyle={s.page} keyboardShouldPersistTaps="handled">
+        {button("Back", () => router.back(), false)}
+        {!!error && <Text style={s.error}>{error}</Text>}
+        {!roomId ? <>
+          <Text style={s.title}>Play online</Text>
+          <TextInput style={s.input} value={name} onChangeText={setName} placeholder="Your name" maxLength={16} />
+          {AVATARS.map(a => button(a, () => setAvatar(a), a === avatar))}
+          {button("Create room", () => run({ action: "create", name, avatar, categoryIds, imposters }))}
+          <TextInput style={s.input} value={code} onChangeText={setCode} placeholder="Room code" autoCapitalize="characters" maxLength={6} />
+          {button("Join room", () => run({ action: "join", name, avatar, code }))}
+        </> : <>
+          <Text style={s.title}>Room {room?.code}</Text>
+          {members.map(m => <Text key={m.user_id} style={s.text}>{m.avatar} {m.name}{m.user_id === room?.host_id ? " (host)" : ""}: {m.ready ? "ready" : "not ready"}</Text>)}
+          {room?.status === "lobby" && mine && button(mine.ready ? "Not ready" : "I’m ready", async () => {
+            await supabase?.from("room_players").update({ ready: !mine.ready }).eq("room_id", roomId).eq("user_id", me);
+          })}
+          {room?.status === "lobby" && room.host_id === me && button("Start game", () => run({ action: "start", roomId }))}
+          {secret && button(shown ? "Hide my role" : "Show my role", () => setShown(!shown))}
+          {secret && shown && <Text style={s.title}>{secret.imposter ? `Imposter. Hint: ${secret.hint}` : secret.word}</Text>}
+          {room?.status === "playing" && <>
+            <Text style={s.text}>Give your clues, then the host opens voting.</Text>
+            {isHost && button("Open voting", () => run({ action: "openVoting", roomId }))}
+          </>}
+          {room?.status === "voting" && <>
+            <Text style={s.text}>{view.ballot ? "Tie, vote again. " : ""}{view.voted} of {view.players.length} voted</Text>
+            {voted !== ballotKey && view.players
+              .filter((id: string) => id !== me && !view.out.includes(id) && (!view.ballot || view.tied.includes(id)))
+              .map((id: string) => button(who(id), () => setPick(id), pick === id))}
+            {voted !== ballotKey && !!pick && button("Confirm vote", async () => {
+              if (await run({ action: "vote", roomId, target: pick, ballot: view.ballot })) { setVoted(ballotKey); setPick(""); }
+            })}
+            {isHost && button("Close voting now", () => run({ action: "closeVoting", roomId }), false)}
+          </>}
+          {room?.status === "guess" && (secret?.imposter ? <>
+            <TextInput style={s.input} value={guess} onChangeText={setGuess} placeholder="Guess the secret word" maxLength={60} />
+            {button("Lock in guess", () => run({ action: "guess", roomId, word: guess }))}
+          </> : <Text style={s.text}>The imposters were caught and get one guess.</Text>)}
+          {room?.status === "done" && <>
+            <Text style={s.title}>{view.result === "normal" ? "The crew wins!" : "Imposters win!"}</Text>
+            <Text style={s.text}>Word: {view.word}. Imposters: {view.imposterIds.map(who).join(", ")}</Text>
+            {scores.map(x => <Text key={x.user_id} style={s.text}>{who(x.user_id)}: {x.points} (+{view.points[x.user_id] ?? 0})</Text>)}
+            {isHost && button("Play another round", () => run({ action: "again", roomId }))}
+          </>}
+          {button("Leave room", leave, false)}
+        </>}
+      </ScrollView>
     </SafeAreaView>
   );
 }
-const styles = StyleSheet.create({
+const s = StyleSheet.create({
   safe: { flex: 1, backgroundColor: COLORS.background },
-  container: { padding: 24, flex: 1 },
-  back: { width: 44, height: 44, borderRadius: 14, backgroundColor: "#fff", alignItems: "center", justifyContent: "center", marginBottom: 45 },
-  title: { fontSize: 34, fontWeight: "900", color: COLORS.ink, marginTop: 15 },
-  copy: { fontSize: 15, lineHeight: 24, color: COLORS.muted, marginTop: 12 }
+  page: { padding: 20, gap: 10, width: "100%", maxWidth: 560, alignSelf: "center" },
+  title: { fontSize: 28, fontWeight: "900", color: COLORS.ink, textAlign: "center" },
+  text: { color: COLORS.ink, fontWeight: "700" }, white: { color: "#fff" },
+  button: { backgroundColor: COLORS.purple, borderRadius: 14, padding: 13, alignItems: "center" },
+  plain: { backgroundColor: "#fff" },
+  input: { backgroundColor: "#fff", borderRadius: 14, padding: 14, color: COLORS.ink },
+  error: { color: "#C62F5F", fontWeight: "700" }
 });

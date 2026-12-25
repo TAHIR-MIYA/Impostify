@@ -4,12 +4,13 @@ import { Pressable, ScrollView, StyleSheet, Text, TextInput } from "react-native
 import { SafeAreaView } from "react-native-safe-area-context";
 import { COLORS } from "@/theme";
 import { allCaught, isCorrectGuess, roundPoints, tally, Votes } from "@/engine/match";
+import { applyRound, statKey } from "@/engine/stats";
 import { useGame } from "@/store/useGame";
 
 type Result = "survived" | "guessed" | "normal";
 
 export default function Game() {
-  const { players, round, seconds, maxRevotes, anonymous, scores, set } = useGame();
+  const { players, round, seconds, maxRevotes, anonymous, scores, stats, set } = useGame();
   const [phase, setPhase] = useState<"talk" | "vote" | "guess" | "done">("talk");
   const [time, setTime] = useState(seconds);
   const [speaker, setSpeaker] = useState(0);
@@ -40,7 +41,9 @@ export default function Game() {
     const earned = roundPoints(players.map(p => p.id), round.imposterIds, voters, r);
     const total = { ...scores };
     for (const id in earned) total[id] = (total[id] ?? 0) + earned[id];
-    set({ scores: total });
+    const seeded = { ...stats };
+    for (const p of players) seeded[statKey(p.name)] ??= { name: p.name, points: scores[p.id] ?? 0, games: 0, wins: 0, imposterWins: 0, crewWins: 0 };
+    set({ scores: total, stats: applyRound(seeded, players, round.imposterIds, earned, r === "normal") });
     setPoints(earned); setResult(r); setPhase("done");
   };
 
@@ -97,8 +100,8 @@ export default function Game() {
           <Text style={s.text}>The word was {round.word.word}. Imposters: {round.imposterIds.map(name).join(", ")}</Text>
           {log.map((line, i) => <Text key={i} style={s.text}>{line}</Text>)}
           {title("Scoreboard")}
-          {[...players].sort((a, b) => (scores[b.id] ?? 0) - (scores[a.id] ?? 0)).map(p =>
-            <Text key={p.id} style={s.text}>{name(p.id)}: {scores[p.id] ?? 0} (+{points[p.id] ?? 0})</Text>)}
+          {[...players].sort((a, b) => (stats[statKey(b.name)]?.points ?? 0) - (stats[statKey(a.name)]?.points ?? 0)).map(p =>
+            <Text key={p.id} style={s.text}>{name(p.id)}: {stats[statKey(p.name)]?.points ?? 0} (+{points[p.id] ?? 0})</Text>)}
           {button("Play another round", () => { set({ round: null }); router.replace("/setup"); })}
         </>}
       </ScrollView>

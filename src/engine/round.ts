@@ -1,4 +1,4 @@
-export type Word = { id: string; word: string; categoryId: string; hint: string };
+export type Word = { id: string; word: string; categoryId: string; hint: string; difficulty?: "easy" | "medium" | "hard" };
 export type Round = { word: Word; imposterIds: string[] };
 type Rng = () => number;
 

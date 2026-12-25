@@ -7,7 +7,7 @@ import { roleFor } from "@/engine/round";
 import { useGame } from "@/store/useGame";
 
 export default function Reveal() {
-  const { players, round } = useGame();
+  const { players, round, cats } = useGame();
   const [index, setIndex] = useState(0);
   const [shown, setShown] = useState(false);
   useEffect(() => {
@@ -35,7 +35,7 @@ export default function Reveal() {
     </View>
   );
   const role = roleFor(round, player.id);
-  const category = DEFAULT_CATEGORIES.find(c => c.id === role.categoryId)?.name ?? "My words";
+  const category = DEFAULT_CATEGORIES.find(c => c.id === role.categoryId)?.name ?? cats.find(c => c.id === role.categoryId)?.name;
   return (
     <View style={[s.screen, { backgroundColor: role.imposter ? COLORS.pink : COLORS.purple }]}>
       <Text style={s.light}>{category}</Text>

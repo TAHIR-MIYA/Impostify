@@ -35,8 +35,20 @@ Players and avatars, categories, custom words, offline storage and private role 
 ## Phase 3
 Discussion, voting, revotes, final guess, results and scoring.
 
-## Next: phase 4
-Scoreboard screen, player statistics and custom category management.
+## Phase 4
+Scoreboard and statistics, custom categories and words, CSV import/export.
+
+## Phase 5 (part 1): online rooms
+1. Create a Supabase project and enable anonymous sign-ins (Authentication settings).
+2. Copy `.env.example` to `.env` and add the project URL and anon key.
+3. `npx supabase init` (if asked), `npx supabase login`, `npx supabase link`, `npx supabase db push`, `npx supabase functions deploy room`.
+
+Room settings use the categories and imposter count chosen in local setup.
+
+Part 2 adds online voting, revotes, final guess, results and scores. Apply it with `npx supabase db push` and `npx supabase functions deploy room`.
+
+## Next: phase 6
+Animations, sounds, responsive web polish and Android builds.
 
 ## Notes
 Change `com.yourname.impostify` in `app.json` before creating a production Android build.

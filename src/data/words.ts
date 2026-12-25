@@ -1,4 +1,4 @@
-import type { Word } from "@/engine/round";
+import type { Word } from "../engine/round.ts";
 // category | hint | words
 const RAW = `anime|Anime character|Naruto,Goku,Luffy,Levi,Pikachu,Saitama
 anime|Anime series|Bleach,Death Note,One Piece,Demon Slayer,Haikyu,Doraemon
