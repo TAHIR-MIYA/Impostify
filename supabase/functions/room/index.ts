@@ -67,7 +67,7 @@ Deno.serve(async req => {
     if (game.error) throw game.error;
     const dealt = await db.from("game_players").insert(members.map(m => ({ game_id: game.data.id, room_id: room.id, user_id: m.user_id, secret: roleFor(round, m.user_id) })));
     if (dealt.error) throw dealt.error;
-    await db.from("rooms").update({ status: "playing", view: { ballot: 0, voted: 0, out: [], tied: [], players: members.map(m => m.user_id) } }).eq("id", room.id);
+    await db.from("rooms").update({ status: "playing", view: { endsAt: Date.now() + 120000, ballot: 0, voted: 0, out: [], tied: [], players: members.map(m => m.user_id) } }).eq("id", room.id);
     return reply({ ok: true });
   } catch {
     await db.from("rooms").update({ status: "lobby" }).eq("id", room.id);

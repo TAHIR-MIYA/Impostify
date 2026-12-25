@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { Redirect, router } from "expo-router";
 import { Pressable, ScrollView, StyleSheet, Text, TextInput } from "react-native";
-import { SafeAreaView } from "react-native-safe-area-context";
+import { Screen } from "@/components/Screen";
 import { COLORS } from "@/theme";
 import { allCaught, isCorrectGuess, roundPoints, tally, Votes } from "@/engine/match";
 import { applyRound, statKey } from "@/engine/stats";
@@ -73,7 +73,7 @@ export default function Game() {
   const current = players[voter];
 
   return (
-    <SafeAreaView style={s.safe}>
+    <Screen title="Impostify" tone="purple" back={false}>
       <ScrollView contentContainerStyle={s.page}>
         {phase === "talk" && <>
           {title(`${Math.floor(time / 60)}:${String(time % 60).padStart(2, "0")}`)}
@@ -109,7 +109,7 @@ export default function Game() {
           {button("Play another round", () => { set({ round: null }); router.replace("/setup"); })}
         </>}
       </ScrollView>
-    </SafeAreaView>
+    </Screen>
   );
 }
 const s = StyleSheet.create({

@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { router } from "expo-router";
 import { Pressable, ScrollView, StyleSheet, Text, TextInput, View } from "react-native";
-import { SafeAreaView } from "react-native-safe-area-context";
+import { Screen } from "@/components/Screen";
 import { COLORS } from "@/theme";
 import { WORDS } from "@/data/words";
 import { DEFAULT_CATEGORIES } from "@/data/categories";
@@ -34,9 +34,8 @@ export default function SetupScreen() {
   const all = [...DEFAULT_CATEGORIES, ...cats.map(c => ({ ...c, emoji: "✏️" }))];
 
   return (
-    <SafeAreaView style={s.safe}>
+    <Screen title="Game setup" tone="orange">
       <ScrollView contentContainerStyle={s.page} keyboardShouldPersistTaps="handled">
-        {chip("back", "Back", false, () => router.back())}
         <Text style={s.title}>Who’s playing? ({players.length}/15)</Text>
         <View style={s.wrap}>{players.map(p => chip(p.id, `${p.avatarId} ${p.name}  ✕`, false, () => set({ players: players.filter(x => x.id !== p.id) })))}</View>
         <View style={s.wrap}>{AVATARS.map(a => chip(a, a, a === avatar, () => setAvatar(a)))}</View>
@@ -62,7 +61,7 @@ export default function SetupScreen() {
         {!!error && <Text style={s.error}>{error}</Text>}
         <Pressable style={s.play} onPress={play}><Text style={[s.chipText, s.white]}>Deal the roles</Text></Pressable>
       </ScrollView>
-    </SafeAreaView>
+    </Screen>
   );
 }
 const s = StyleSheet.create({

@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { router } from "expo-router";
 import { Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
-import { SafeAreaView } from "react-native-safe-area-context";
+import { Screen } from "@/components/Screen";
 import { COLORS } from "@/theme";
 import { useGame } from "@/store/useGame";
 
@@ -10,10 +10,8 @@ export default function Scoreboard() {
   const [sure, setSure] = useState(false);
   const ranked = Object.values(stats).sort((a, b) => b.points - a.points || b.wins - a.wins);
   return (
-    <SafeAreaView style={s.safe}>
+    <Screen title="Scoreboard" tone="green">
       <ScrollView contentContainerStyle={s.page}>
-        <Pressable onPress={() => router.back()}><Text style={s.link}>Back</Text></Pressable>
-        <Text style={s.title}>Scoreboard</Text>
         {!ranked.length && <Text style={s.text}>Finish a round to see rankings here.</Text>}
         {ranked.map((p, i) => (
           <View key={p.name} style={s.card}>
@@ -28,7 +26,7 @@ export default function Scoreboard() {
           </Pressable>
         )}
       </ScrollView>
-    </SafeAreaView>
+    </Screen>
   );
 }
 const s = StyleSheet.create({

@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { router } from "expo-router";
 import { Pressable, ScrollView, StyleSheet, Text, TextInput, View } from "react-native";
-import { SafeAreaView } from "react-native-safe-area-context";
+import { Screen } from "@/components/Screen";
 import { COLORS } from "@/theme";
 import { WORDS } from "@/data/words";
 import { checkWord, Difficulty, parseCsv, toCsv } from "@/engine/content";
@@ -61,10 +61,8 @@ export default function CustomWords() {
     <TextInput style={[s.input, multiline && s.area]} value={value} onChangeText={change} placeholder={placeholder} multiline={multiline} />
   );
   return (
-    <SafeAreaView style={s.safe}>
+    <Screen title="My words" tone="pink">
       <ScrollView contentContainerStyle={s.page} keyboardShouldPersistTaps="handled">
-        {chip("Back", () => router.back())}
-        <Text style={s.title}>My words</Text>
         {!!note && <Text style={s.note}>{note}</Text>}
         <View style={s.wrap}>{cats.map(c => chip(c.name, () => { setCat(c.id); reset(); }, c.id === cat))}</View>
         {input(catName, setCatName, "Category name")}
@@ -93,7 +91,7 @@ export default function CustomWords() {
           })))))}
         </View>
       </ScrollView>
-    </SafeAreaView>
+    </Screen>
   );
 }
 const s = StyleSheet.create({

@@ -2,10 +2,11 @@ import { useEffect, useState } from "react";
 import { router } from "expo-router";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import { Pressable, ScrollView, StyleSheet, Text, TextInput } from "react-native";
-import { SafeAreaView } from "react-native-safe-area-context";
+import { Screen } from "@/components/Screen";
 import { COLORS } from "@/theme";
 import { callRoom, supabase } from "@/services/supabase";
 import { Confetti } from "@/components/Effects";
+import { DEFAULT_CATEGORIES } from "@/data/categories";
 import { useGame } from "@/store/useGame";
 
 const AVATARS = ["🐱", "🦊", "🐼", "🤖", "👽", "🧙", "🦄", "🐸"];
@@ -26,6 +27,8 @@ export default function Online() {
   const [pick, setPick] = useState("");
   const [voted, setVoted] = useState("");
   const [guess, setGuess] = useState("");
+  const [online, setOnline] = useState<string[]>([]);
+  const [now, setNow] = useState(Date.now());
 
   useEffect(() => { AsyncStorage.getItem("room").then(id => id && setRoomId(id)); }, []);
   useEffect(() => {
@@ -54,6 +57,14 @@ export default function Online() {
     return () => { db.removeChannel(channel); };
   }, [roomId]);
 
+  useEffect(() => {
+    if (!supabase || !roomId) return;
+    const beat = async () => { const { data } = await supabase!.rpc("heartbeat", { r: roomId }); setOnline(data ?? []); };
+    beat();
+    const slow = setInterval(beat, 15000), fast = setInterval(() => setNow(Date.now()), 1000);
+    return () => { clearInterval(slow); clearInterval(fast); };
+  }, [roomId]);
+
   const run = async (body: object) => {
     try {
       setError("");
@@ -77,20 +88,23 @@ export default function Online() {
   const ballotKey = `${view.players?.join()}:${view.ballot}:${secret?.word ?? secret?.hint}`;
 
   return (
-    <SafeAreaView style={s.safe}>
+    <Screen title="Play online" tone="blue">
       <ScrollView contentContainerStyle={s.page} keyboardShouldPersistTaps="handled">
-        {button("Back", () => router.back(), false)}
         {!!error && <Text style={s.error}>{error}</Text>}
         {!roomId ? <>
-          <Text style={s.title}>Play online</Text>
           <TextInput style={s.input} value={name} onChangeText={setName} placeholder="Your name" maxLength={16} />
           {AVATARS.map(a => button(a, () => setAvatar(a), a === avatar))}
-          {button("Create room", () => run({ action: "create", name, avatar, categoryIds, imposters }))}
+          {button("Create room", () => {
+            const all = DEFAULT_CATEGORIES.map(c => c.id), chosen = categoryIds.filter(id => all.includes(id));
+            run({ action: "create", name, avatar, categoryIds: chosen.length ? chosen : all, imposters });
+          })}
           <TextInput style={s.input} value={code} onChangeText={setCode} placeholder="Room code" autoCapitalize="characters" maxLength={6} />
           {button("Join room", () => run({ action: "join", name, avatar, code }))}
         </> : <>
           <Text style={s.title}>Room {room?.code}</Text>
-          {members.map(m => <Text key={m.user_id} style={s.text}>{m.avatar} {m.name}{m.user_id === room?.host_id ? " (host)" : ""}: {m.ready ? "ready" : "not ready"}</Text>)}
+          {members.map(m => <Text key={m.user_id} style={s.text}>{m.avatar} {m.name}{m.user_id === room?.host_id ? " (host)" : ""}: {m.ready ? "ready" : "not ready"}{online.includes(m.user_id) ? " 🟢" : " ⚪ away"}</Text>)}
+          {!!room && !isHost && !!online.length && !online.includes(room.host_id) &&
+            button("Host is away. Become host", async () => { await supabase?.rpc("claim_host", { r: roomId }); })}
           {room?.status === "lobby" && mine && button(mine.ready ? "Not ready" : "I’m ready", async () => {
             await supabase?.from("room_players").update({ ready: !mine.ready }).eq("room_id", roomId).eq("user_id", me);
           })}
@@ -99,6 +113,7 @@ export default function Online() {
           {secret && shown && <Text style={s.title}>{secret.imposter ? `Imposter. Hint: ${secret.hint}` : secret.word}</Text>}
           {room?.status === "playing" && <>
             <Text style={s.text}>Give your clues, then the host opens voting.</Text>
+            {!!view.endsAt && <Text style={s.title}>{Math.max(0, Math.ceil((view.endsAt - now) / 1000))}s</Text>}
             {isHost && button("Open voting", () => run({ action: "openVoting", roomId }))}
           </>}
           {room?.status === "voting" && <>
@@ -125,7 +140,7 @@ export default function Online() {
           {button("Leave room", leave, false)}
         </>}
       </ScrollView>
-    </SafeAreaView>
+    </Screen>
   );
 }
 const s = StyleSheet.create({

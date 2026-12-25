@@ -1,6 +1,6 @@
 import { router } from "expo-router";
 import { View, Text, StyleSheet, Pressable, ScrollView } from "react-native";
-import { SafeAreaView } from "react-native-safe-area-context";
+import { Screen } from "@/components/Screen";
 import { Ionicons } from "@expo/vector-icons";
 import { COLORS } from "@/theme";
 
@@ -13,10 +13,8 @@ const steps = [
 
 export default function HowToPlayScreen() {
   return (
-    <SafeAreaView style={styles.safe}>
+    <Screen title="How to play" tone="blue">
       <ScrollView contentContainerStyle={styles.container}>
-        <Pressable onPress={() => router.back()} style={styles.back}><Ionicons name="arrow-back" size={22} color={COLORS.ink}/></Pressable>
-        <Text style={styles.title}>How to play</Text>
         <Text style={styles.copy}>A little bluffing goes a long way.</Text>
         {steps.map(([number, title, body]) => (
           <View key={number} style={styles.step}>
@@ -25,7 +23,7 @@ export default function HowToPlayScreen() {
           </View>
         ))}
       </ScrollView>
-    </SafeAreaView>
+    </Screen>
   );
 }
 const styles = StyleSheet.create({

@@ -1,6 +1,6 @@
 import { router } from "expo-router";
 import { Pressable, ScrollView, StyleSheet, Text } from "react-native";
-import { SafeAreaView } from "react-native-safe-area-context";
+import { Screen } from "@/components/Screen";
 import { COLORS } from "@/theme";
 import { fx } from "@/services/fx";
 import { useGame } from "@/store/useGame";
@@ -12,10 +12,8 @@ export default function Settings() {
   );
   const onOff = (v: boolean) => (v ? "on" : "off");
   return (
-    <SafeAreaView style={s.safe}>
+    <Screen title="Settings" tone="purple">
       <ScrollView contentContainerStyle={s.page}>
-        {row("Back", () => router.back())}
-        <Text style={s.title}>Settings</Text>
         {row(`Sound: ${onOff(sound)}`, () => set({ sound: !sound }))}
         {row(`Volume: ${Math.round(volume * 100)}% (tap to change)`, () => { set({ volume: volume >= 1 ? 0.1 : Math.min(1, volume + 0.3) }); fx("tap"); })}
         {row(`Vibration: ${onOff(haptics)}`, () => set({ haptics: !haptics }))}
@@ -25,7 +23,7 @@ export default function Settings() {
         <Text style={s.title}>About</Text>
         <Text style={s.text}>Impostify, a party game about finding who doesn’t know the word.</Text>
       </ScrollView>
-    </SafeAreaView>
+    </Screen>
   );
 }
 const s = StyleSheet.create({
