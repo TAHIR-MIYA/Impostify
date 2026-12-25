@@ -5,6 +5,7 @@ import { Screen } from "@/components/Screen";
 import { COLORS } from "@/theme";
 import { allCaught, isCorrectGuess, roundPoints, tally, Votes } from "@/engine/match";
 import { applyRound, statKey } from "@/engine/stats";
+import { Drumroll } from "@/components/Drumroll";
 import { Confetti } from "@/components/Effects";
 import { fx } from "@/services/fx";
 import { useGame } from "@/store/useGame";
@@ -46,7 +47,7 @@ export default function Game() {
     const seeded = { ...stats };
     for (const p of players) seeded[statKey(p.name)] ??= { name: p.name, points: scores[p.id] ?? 0, games: 0, wins: 0, imposterWins: 0, crewWins: 0 };
     set({ scores: total, stats: applyRound(seeded, players, round.imposterIds, earned, r === "normal") });
-    fx("win"); setPoints(earned); setResult(r); setPhase("done");
+    setPoints(earned); setResult(r); setPhase("done");
   };
 
   const confirmVote = () => {
@@ -98,7 +99,7 @@ export default function Game() {
           <TextInput style={s.input} value={guess} onChangeText={setGuess} placeholder="What was the secret word?" />
           {button("Lock in guess", () => guess.trim() && finish(isCorrectGuess(guess, round.word.word) ? "guessed" : "normal", correct))}
         </>}
-        {phase === "done" && <>
+        {phase === "done" && <Drumroll>
           <Confetti />
           {title(result === "normal" ? "The crew wins!" : "Imposters win!")}
           <Text style={s.text}>The word was {round.word.word}. Imposters: {round.imposterIds.map(name).join(", ")}</Text>
@@ -106,8 +107,12 @@ export default function Game() {
           {title("Scoreboard")}
           {[...players].sort((a, b) => (stats[statKey(b.name)]?.points ?? 0) - (stats[statKey(a.name)]?.points ?? 0)).map(p =>
             <Text key={p.id} style={s.text}>{name(p.id)}: {stats[statKey(p.name)]?.points ?? 0} (+{points[p.id] ?? 0})</Text>)}
-          {button("Play another round", () => { set({ round: null }); router.replace("/setup"); })}
-        </>}
+          {button("Play again, same players", () => {
+            try { useGame.getState().start(); router.replace("/reveal"); }
+            catch { router.replace("/setup"); }
+          })}
+          {button("Change setup", () => { set({ round: null }); router.replace("/setup"); }, false)}
+        </Drumroll>}
       </ScrollView>
     </Screen>
   );

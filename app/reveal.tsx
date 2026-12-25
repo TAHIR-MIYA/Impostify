@@ -13,6 +13,7 @@ export default function Reveal() {
   const { players, round, cats } = useGame();
   const [index, setIndex] = useState(0);
   const [shown, setShown] = useState(false);
+  const [seen, setSeen] = useState(false);
   useEffect(() => {
     const sub = AppState.addEventListener("change", state => { if (state !== "active") setShown(false); });
     return () => sub.remove();
@@ -30,22 +31,24 @@ export default function Reveal() {
       {button("Start discussion", () => router.replace("/game"))}
     </LinearGradient>
   );
-  if (!shown) return (
-    <LinearGradient colors={["#6C3BFF", "#FF4F8B"]} style={s.screen}>
-      <Text style={s.emoji}>{player.avatarId}</Text>
-      <Text style={s.big}>Pass to {player.name}</Text>
-      {button("Reveal my role", () => { fx("reveal"); setShown(true); })}
-    </LinearGradient>
-  );
   const role = roleFor(round, player.id);
   const category = DEFAULT_CATEGORIES.find(c => c.id === role.categoryId)?.name ?? cats.find(c => c.id === role.categoryId)?.name;
   return (
-    <View style={[s.screen, { backgroundColor: role.imposter ? COLORS.pink : COLORS.purple }]}>
-      <Text style={s.light}>{category}</Text>
-      <Pop><Text style={[s.big, s.light]}>{role.imposter ? "You’re an imposter" : role.word}</Text></Pop>
-      {role.imposter && <Text style={s.light}>Hint: {role.hint}</Text>}
-      {button("Hide and continue", () => { setShown(false); setIndex(index + 1); })}
-    </View>
+    <LinearGradient colors={["#6C3BFF", "#FF4F8B"]} style={s.screen}>
+      <Text style={s.emoji}>{player.avatarId}</Text>
+      <Text style={s.big}>Pass to {player.name}</Text>
+      <Pressable
+        onPressIn={() => { fx("reveal"); setShown(true); setSeen(true); }}
+        onPressOut={() => setShown(false)}
+        style={[s.card, shown && { backgroundColor: role.imposter ? "#B3154F" : "#3B1F99" }]}>
+        {shown ? <>
+          <Text style={s.light}>{category}</Text>
+          <Pop><Text style={[s.big, s.light]}>{role.imposter ? "You’re an imposter" : role.word}</Text></Pop>
+          {role.imposter && <Text style={s.light}>Hint: {role.hint}</Text>}
+        </> : <Text style={s.hold}>👆 Press and hold to see your role</Text>}
+      </Pressable>
+      {seen && !shown && button("Done, pass it on", () => { setSeen(false); setIndex(index + 1); })}
+    </LinearGradient>
   );
 }
 const s = StyleSheet.create({
@@ -54,6 +57,8 @@ const s = StyleSheet.create({
   big: { fontSize: 36, fontWeight: "900", textAlign: "center", color: "#fff" },
   text: { fontSize: 16, color: "#fff", textAlign: "center" },
   light: { color: "#fff", fontSize: 18 },
+  card: { width: "100%", maxWidth: 360, minHeight: 220, borderRadius: 30, backgroundColor: "#ffffff33", alignItems: "center", justifyContent: "center", gap: 12, padding: 20, userSelect: "none" },
+  hold: { color: "#fff", fontSize: 20, fontWeight: "900", textAlign: "center" },
   button: { backgroundColor: COLORS.ink, borderRadius: 18, paddingVertical: 18, paddingHorizontal: 32 },
   buttonText: { color: "#fff", fontWeight: "800", fontSize: 16 }
 });

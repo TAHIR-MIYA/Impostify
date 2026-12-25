@@ -5,6 +5,7 @@ import { Pressable, ScrollView, StyleSheet, Text, TextInput } from "react-native
 import { Screen } from "@/components/Screen";
 import { COLORS } from "@/theme";
 import { callRoom, supabase } from "@/services/supabase";
+import { Drumroll } from "@/components/Drumroll";
 import { Confetti } from "@/components/Effects";
 import { DEFAULT_CATEGORIES } from "@/data/categories";
 import { useGame } from "@/store/useGame";
@@ -130,13 +131,14 @@ export default function Online() {
             <TextInput style={s.input} value={guess} onChangeText={setGuess} placeholder="Guess the secret word" maxLength={60} />
             {button("Lock in guess", () => run({ action: "guess", roomId, word: guess }))}
           </> : <Text style={s.text}>The imposters were caught and get one guess.</Text>)}
-          {room?.status === "done" && <>
+          {room?.status === "done" && <Drumroll>
             <Confetti />
             <Text style={s.title}>{view.result === "normal" ? "The crew wins!" : "Imposters win!"}</Text>
             <Text style={s.text}>Word: {view.word}. Imposters: {view.imposterIds.map(who).join(", ")}</Text>
             {scores.map(x => <Text key={x.user_id} style={s.text}>{who(x.user_id)}: {x.points} (+{view.points[x.user_id] ?? 0})</Text>)}
-            {isHost && button("Play another round", () => run({ action: "again", roomId }))}
-          </>}
+            {isHost && button("Play again", async () => { if (await run({ action: "again", roomId })) await run({ action: "start", roomId }); })}
+            {isHost && button("Back to lobby", () => run({ action: "again", roomId }), false)}
+          </Drumroll>}
           {button("Leave room", leave, false)}
         </>}
       </ScrollView>

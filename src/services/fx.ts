@@ -4,6 +4,7 @@ import { Platform } from "react-native";
 import { useGame } from "@/store/useGame";
 
 const FILES = {
+  drum: require("../../assets/sounds/drum.wav"),
   tap: require("../../assets/sounds/tap.wav"),
   reveal: require("../../assets/sounds/reveal.wav"),
   win: require("../../assets/sounds/win.wav")

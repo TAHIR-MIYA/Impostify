@@ -6,7 +6,7 @@ import { fx } from "@/services/fx";
 import { useGame } from "@/store/useGame";
 
 export default function Settings() {
-  const { sound, haptics, animations, volume, set } = useGame();
+  const { music, sound, haptics, animations, volume, set } = useGame();
   const row = (label: string, press: () => void) => (
     <Pressable key={label} style={s.row} onPress={press}><Text style={s.text}>{label}</Text></Pressable>
   );
@@ -14,6 +14,7 @@ export default function Settings() {
   return (
     <Screen title="Settings" tone="purple">
       <ScrollView contentContainerStyle={s.page}>
+        {row(`Music: ${onOff(music)}`, () => set({ music: !music }))}
         {row(`Sound: ${onOff(sound)}`, () => set({ sound: !sound }))}
         {row(`Volume: ${Math.round(volume * 100)}% (tap to change)`, () => { set({ volume: volume >= 1 ? 0.1 : Math.min(1, volume + 0.3) }); fx("tap"); })}
         {row(`Vibration: ${onOff(haptics)}`, () => set({ haptics: !haptics }))}

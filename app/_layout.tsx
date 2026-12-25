@@ -1,6 +1,8 @@
 import { Stack } from "expo-router";
 import { StatusBar } from "expo-status-bar";
 import { COLORS } from "@/theme";
+import { Music } from "@/components/Music";
+import { UpdatePrompt } from "@/components/UpdatePrompt";
 
 export default function RootLayout() {
   return (
@@ -13,6 +15,8 @@ export default function RootLayout() {
           animation: "fade"
         }}
       />
+      <UpdatePrompt />
+      <Music />
     </>
   );
 }

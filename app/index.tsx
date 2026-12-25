@@ -4,6 +4,7 @@ import { Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { COLORS } from "@/theme";
 import { Bob } from "@/components/Bob";
+import { useGame } from "@/store/useGame";
 import { fx } from "@/services/fx";
 
 const TILES = [
@@ -14,11 +15,15 @@ const TILES = [
 ] as const;
 
 export default function Home() {
+  const { music, set } = useGame();
   const go = (path: string) => { fx("tap"); router.push(path as never); };
   return (
     <LinearGradient colors={["#6C3BFF", "#FF4F8B", "#FF9F43"]} style={s.fill}>
       <SafeAreaView style={s.fill}>
         <ScrollView contentContainerStyle={s.page}>
+          <Pressable accessibilityLabel={music ? "Mute music" : "Play music"} style={{ alignSelf: "flex-end" }} onPress={() => set({ music: !music })}>
+            <Text style={{ fontSize: 28 }}>{music ? "🔊" : "🔇"}</Text>
+          </Pressable>
           <View style={s.faces}>{["🦊", "🤖", "👽", "🐼", "🧙"].map((e, i) => <Bob key={e} emoji={e} index={i} />)}</View>
           <Text style={s.logo} adjustsFontSizeToFit numberOfLines={1}>Impostify</Text>
           <Text style={s.tag}>Who doesn’t know?</Text>

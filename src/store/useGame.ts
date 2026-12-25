@@ -14,6 +14,7 @@ type State = {
   sound: boolean; haptics: boolean; animations: boolean; volume: number;
   difficulty: "all" | "easy" | "medium" | "hard";
   profile: { name: string; avatar: string };
+  music: boolean;
   set: (patch: Partial<State>) => void;
   start: () => void;
 };
@@ -21,6 +22,7 @@ type State = {
 export const useGame = create<State>()(persist((set, get) => ({
   players: [], categoryIds: ["food", "animals"], imposters: 1, custom: [], used: [], round: null,
   seconds: 120, maxRevotes: 1, anonymous: true, scores: {},
+  music: true,
   profile: { name: "", avatar: "🦊" },
   difficulty: "all",
   sound: true, haptics: true, animations: true, volume: 0.7,

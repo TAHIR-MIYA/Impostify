@@ -7,8 +7,30 @@
     "orientation": "portrait",
     "userInterfaceStyle": "light",
     "newArchEnabled": true,
-    "plugins": ["expo-router"],
-    "web": { "bundler": "metro" },
-    "android": { "package": "com.yourname.impostify" }
+    "plugins": [
+      "expo-router",
+      "expo-font"
+    ],
+    "web": {
+      "bundler": "metro"
+    },
+    "android": {
+      "package": "com.yourname.impostify",
+      "runtimeVersion": "1.0.0"
+    },
+    "extra": {
+      "router": {},
+      "eas": {
+        "projectId": "7f483c6d-c368-4021-bcf6-eccd8df4f806"
+      }
+    },
+    "updates": {
+      "url": "https://u.expo.dev/7f483c6d-c368-4021-bcf6-eccd8df4f806"
+    },
+    "ios": {
+      "runtimeVersion": {
+        "policy": "appVersion"
+      }
+    }
   }
 }
