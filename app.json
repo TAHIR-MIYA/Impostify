@@ -1,0 +1,14 @@
+{
+  "expo": {
+    "name": "Impostify",
+    "slug": "impostify",
+    "scheme": "impostify",
+    "version": "1.0.0",
+    "orientation": "portrait",
+    "userInterfaceStyle": "light",
+    "newArchEnabled": true,
+    "plugins": ["expo-router"],
+    "web": { "bundler": "metro" },
+    "android": { "package": "com.yourname.impostify" }
+  }
+}
