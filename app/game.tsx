@@ -123,7 +123,7 @@ const s = StyleSheet.create({
   title: { fontSize: 34, fontWeight: "900", textAlign: "center", color: COLORS.ink },
   text: { fontSize: 16, textAlign: "center", color: COLORS.ink },
   button: { backgroundColor: COLORS.purple, borderRadius: 16, padding: 16, alignItems: "center" },
-  plain: { backgroundColor: "#fff" }, dark: { color: COLORS.ink },
+  plain: { backgroundColor: "#262044" }, dark: { color: COLORS.ink },
   label: { color: "#fff", fontWeight: "800", fontSize: 16 },
-  input: { backgroundColor: "#fff", borderRadius: 14, padding: 14, color: COLORS.ink }
+  input: { backgroundColor: "#262044", borderRadius: 14, padding: 14, color: COLORS.ink }
 });

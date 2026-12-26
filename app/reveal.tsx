@@ -25,7 +25,7 @@ export default function Reveal() {
     <Pressable style={s.button} onPress={press}><Text style={s.buttonText}>{label}</Text></Pressable>
   );
   if (!player) return (
-    <LinearGradient colors={["#6C3BFF", "#FF4F8B"]} style={s.screen}>
+    <LinearGradient colors={["#1D1240", "#3D1B4F"]} style={s.screen}>
       <Text style={s.big}>Everyone’s ready</Text>
       <Text style={s.text}>{players[0].name} starts. Take turns giving one clue each.</Text>
       {button("Start discussion", () => router.replace("/game"))}
@@ -34,7 +34,7 @@ export default function Reveal() {
   const role = roleFor(round, player.id);
   const category = DEFAULT_CATEGORIES.find(c => c.id === role.categoryId)?.name ?? cats.find(c => c.id === role.categoryId)?.name;
   return (
-    <LinearGradient colors={["#6C3BFF", "#FF4F8B"]} style={s.screen}>
+    <LinearGradient colors={["#1D1240", "#3D1B4F"]} style={s.screen}>
       <Text style={s.emoji}>{player.avatarId}</Text>
       <Text style={s.big}>Pass to {player.name}</Text>
       <Pressable
@@ -59,6 +59,6 @@ const s = StyleSheet.create({
   light: { color: "#fff", fontSize: 18 },
   card: { width: "100%", maxWidth: 360, minHeight: 220, borderRadius: 30, backgroundColor: "#ffffff33", alignItems: "center", justifyContent: "center", gap: 12, padding: 20, userSelect: "none" },
   hold: { color: "#fff", fontSize: 20, fontWeight: "900", textAlign: "center" },
-  button: { backgroundColor: COLORS.ink, borderRadius: 18, paddingVertical: 18, paddingHorizontal: 32 },
+  button: { backgroundColor: "#262044", borderRadius: 18, paddingVertical: 18, paddingHorizontal: 32 },
   buttonText: { color: "#fff", fontWeight: "800", fontSize: 16 }
 });

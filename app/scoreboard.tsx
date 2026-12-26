@@ -33,7 +33,7 @@ const s = StyleSheet.create({
   safe: { flex: 1, backgroundColor: COLORS.background },
   page: { padding: 20, gap: 12, width: "100%", maxWidth: 640, alignSelf: "center" },
   title: { fontSize: 30, fontWeight: "900", color: COLORS.ink },
-  card: { backgroundColor: "#fff", borderRadius: 18, padding: 16, gap: 4 },
+  card: { backgroundColor: "#262044", borderRadius: 18, padding: 16, gap: 4 },
   name: { fontSize: 18, fontWeight: "800", color: COLORS.ink },
   text: { color: COLORS.ink },
   link: { color: COLORS.purple, fontWeight: "800", paddingVertical: 10 }

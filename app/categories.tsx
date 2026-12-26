@@ -6,12 +6,12 @@ import { DEFAULT_CATEGORIES } from "@/data/categories";
 import { WORDS } from "@/data/words";
 import { useGame } from "@/store/useGame";
 
-const HUES = ["#FFE3EF", "#FFEBD6", "#E2F0FF", "#DDF7EC", "#FFF5CC", "#EEE7FF"];
+const HUES = ["#3A2140", "#3B2A22", "#1F2D4A", "#17352F", "#37321C", "#2B2352"];
 
 export default function Categories() {
   const { categoryIds, set } = useGame();
   return (
-    <LinearGradient colors={["#6C3BFF", "#3AA0FF"]} style={s.fill}>
+    <LinearGradient colors={["#1D1240", "#3D1B4F"]} style={s.fill}>
       <SafeAreaView style={s.fill}>
         <ScrollView contentContainerStyle={s.page}>
           <Pressable onPress={() => router.back()}><Text style={s.head}>‹ Back</Text></Pressable>
@@ -37,6 +37,6 @@ const s = StyleSheet.create({
   page: { padding: 20, gap: 12, width: "100%", maxWidth: 560, alignSelf: "center" },
   head: { color: "#fff", fontSize: 24, fontWeight: "900" },
   card: { borderRadius: 22, padding: 16, gap: 4 },
-  name: { fontSize: 18, fontWeight: "900", color: "#20123F" },
-  text: { color: "#20123F" }
+  name: { fontSize: 18, fontWeight: "900", color: "#EDEAF8" },
+  text: { color: "#EDEAF8" }
 });

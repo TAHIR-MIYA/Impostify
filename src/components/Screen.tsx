@@ -6,8 +6,8 @@ import { SafeAreaView } from "react-native-safe-area-context";
 import { COLORS } from "@/theme";
 
 export const GRADIENTS = {
-  purple: ["#6C3BFF", "#B44CFF"], pink: ["#FF4F8B", "#FF9F43"], blue: ["#3AA0FF", "#6C3BFF"],
-  green: ["#149E78", "#3AA0FF"], orange: ["#FF7A45", "#FF4F8B"]
+  purple: ["#24154F", "#3F1D57"], pink: ["#4A1D3D", "#4A2C24"], blue: ["#152A4F", "#24154F"],
+  green: ["#0F3A32", "#152A4F"], orange: ["#4A2A1D", "#4A1D3D"]
 } as const;
 
 export function Screen({ title, tone = "purple", back = true, children }:

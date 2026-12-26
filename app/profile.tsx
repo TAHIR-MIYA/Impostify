@@ -9,7 +9,7 @@ export default function Profile() {
   const { profile, stats, set } = useGame();
   const mine = stats[statKey(profile.name)];
   return (
-    <LinearGradient colors={["#FF4F8B", "#FF9F43"]} style={s.fill}>
+    <LinearGradient colors={["#1D1240", "#3D1B4F"]} style={s.fill}>
       <SafeAreaView style={s.fill}>
         <ScrollView contentContainerStyle={s.page} keyboardShouldPersistTaps="handled">
           <Pressable onPress={() => router.back()}><Text style={s.head}>‹ Back</Text></Pressable>
@@ -34,8 +34,8 @@ const s = StyleSheet.create({
   page: { padding: 20, gap: 14, width: "100%", maxWidth: 520, alignSelf: "center" },
   head: { color: "#fff", fontSize: 20, fontWeight: "900" },
   face: { fontSize: 90, textAlign: "center" },
-  input: { backgroundColor: "#fff", borderRadius: 16, padding: 14, fontSize: 18, color: "#20123F" },
+  input: { backgroundColor: "#262044", borderRadius: 16, padding: 14, fontSize: 18, color: "#EDEAF8" },
   wrap: { flexDirection: "row", flexWrap: "wrap", gap: 10, justifyContent: "center" },
   pick: { backgroundColor: "#ffffff66", borderRadius: 16, padding: 10 },
-  on: { backgroundColor: "#fff" }
+  on: { backgroundColor: "#262044" }
 });

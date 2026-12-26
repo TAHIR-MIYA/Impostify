@@ -99,10 +99,10 @@ const s = StyleSheet.create({
   page: { padding: 20, gap: 12, width: "100%", maxWidth: 640, alignSelf: "center" },
   title: { fontSize: 24, fontWeight: "900", color: COLORS.ink },
   wrap: { flexDirection: "row", flexWrap: "wrap", gap: 10, alignItems: "center" },
-  chip: { backgroundColor: "#fff", borderRadius: 14, padding: 12, alignSelf: "flex-start" },
+  chip: { backgroundColor: "#262044", borderRadius: 14, padding: 12, alignSelf: "flex-start" },
   on: { backgroundColor: COLORS.purple }, white: { color: "#fff" },
   text: { color: COLORS.ink, fontWeight: "700" }, row: { flex: 1 },
   note: { color: COLORS.purple, fontWeight: "800" },
-  input: { backgroundColor: "#fff", borderRadius: 14, padding: 14, color: COLORS.ink },
+  input: { backgroundColor: "#262044", borderRadius: 14, padding: 14, color: COLORS.ink },
   area: { minHeight: 120, textAlignVertical: "top" }
 });

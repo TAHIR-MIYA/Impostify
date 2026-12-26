@@ -69,10 +69,10 @@ const s = StyleSheet.create({
   page: { padding: 20, gap: 12, width: "100%", maxWidth: 640, alignSelf: "center" },
   title: { fontSize: 22, fontWeight: "900", color: COLORS.ink, marginTop: 12 },
   wrap: { flexDirection: "row", flexWrap: "wrap", gap: 8 },
-  chip: { paddingVertical: 10, paddingHorizontal: 14, borderRadius: 14, backgroundColor: "#fff", alignSelf: "flex-start" },
+  chip: { paddingVertical: 10, paddingHorizontal: 14, borderRadius: 14, backgroundColor: "#262044", alignSelf: "flex-start" },
   on: { backgroundColor: COLORS.purple }, white: { color: "#fff" },
   chipText: { color: COLORS.ink, fontWeight: "700" },
-  input: { backgroundColor: "#fff", borderRadius: 14, padding: 14, color: COLORS.ink },
-  error: { color: "#C62F5F", fontWeight: "700" },
+  input: { backgroundColor: "#262044", borderRadius: 14, padding: 14, color: COLORS.ink },
+  error: { color: "#FF7AA2", fontWeight: "700" },
   play: { backgroundColor: COLORS.pink, borderRadius: 18, padding: 18, alignItems: "center" }
 });

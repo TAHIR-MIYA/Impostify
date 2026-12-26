@@ -8,17 +8,17 @@ import { useGame } from "@/store/useGame";
 import { fx } from "@/services/fx";
 
 const TILES = [
-  ["📱", "Local", "/setup", "#FF9F43"], ["🌐", "Online", "/online", "#3AA0FF"],
-  ["🗂️", "Categories", "/categories", "#35C98B"], ["✏️", "Custom words", "/custom-words", "#FF4F8B"],
-  ["🏆", "Scoreboard", "/scoreboard", "#FFD43B"], ["❓", "How to play", "/how-to-play", "#9B7BFF"],
-  ["🙂", "Profile", "/profile", "#4FD1C5"], ["⚙️", "Settings", "/settings", "#C4B5FD"]
+  ["📱", "Local", "/setup", "#A85F22"], ["🌐", "Online", "/online", "#22639F"],
+  ["🗂️", "Categories", "/categories", "#1F7A56"], ["✏️", "Custom words", "/custom-words", "#A32F59"],
+  ["🏆", "Scoreboard", "/scoreboard", "#8A7016"], ["❓", "How to play", "/how-to-play", "#54409C"],
+  ["🙂", "Profile", "/profile", "#247069"], ["⚙️", "Settings", "/settings", "#4A4478"]
 ] as const;
 
 export default function Home() {
   const { music, set } = useGame();
   const go = (path: string) => { fx("tap"); router.push(path as never); };
   return (
-    <LinearGradient colors={["#6C3BFF", "#FF4F8B", "#FF9F43"]} style={s.fill}>
+    <LinearGradient colors={["#1D1240", "#3D1B4F", "#4A2438"]} style={s.fill}>
       <SafeAreaView style={s.fill}>
         <ScrollView contentContainerStyle={s.page}>
           <Pressable accessibilityLabel={music ? "Mute music" : "Play music"} style={{ alignSelf: "flex-end" }} onPress={() => set({ music: !music })}>
@@ -46,11 +46,11 @@ const s = StyleSheet.create({
   faces: { flexDirection: "row", justifyContent: "space-around", paddingTop: 12 },
   logo: { fontSize: 56, fontWeight: "900", color: "#fff", textAlign: "center" },
   tag: { fontSize: 18, fontWeight: "700", color: "#fff", textAlign: "center" },
-  play: { backgroundColor: "#fff", borderRadius: 28, padding: 20, alignItems: "center" },
+  play: { backgroundColor: "#262044", borderRadius: 28, padding: 20, alignItems: "center" },
   playText: { fontSize: 24, fontWeight: "900", color: COLORS.ink },
   grid: { flexDirection: "row", flexWrap: "wrap", justifyContent: "space-between", rowGap: 12 },
   tile: { width: "48%", borderRadius: 22, padding: 16, alignItems: "center", gap: 4 },
   icon: { fontSize: 30 },
-  label: { fontWeight: "800", color: "#20123F" },
+  label: { fontWeight: "800", color: "#FFFFFF" },
   pressed: { transform: [{ scale: 0.96 }] }
 });

@@ -31,6 +31,6 @@ const s = StyleSheet.create({
   safe: { flex: 1, backgroundColor: COLORS.background },
   page: { padding: 20, gap: 12, width: "100%", maxWidth: 560, alignSelf: "center" },
   title: { fontSize: 26, fontWeight: "900", color: COLORS.ink, marginTop: 8 },
-  row: { backgroundColor: "#fff", borderRadius: 16, padding: 16 },
+  row: { backgroundColor: "#262044", borderRadius: 16, padding: 16 },
   text: { color: COLORS.ink, fontWeight: "600", fontSize: 16 }
 });

@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { router } from "expo-router";
 import AsyncStorage from "@react-native-async-storage/async-storage";
-import { Pressable, ScrollView, StyleSheet, Text, TextInput } from "react-native";
+import { Pressable, ScrollView, StyleSheet, Text, TextInput, View } from "react-native";
 import { Screen } from "@/components/Screen";
 import { COLORS } from "@/theme";
 import { callRoom, supabase } from "@/services/supabase";
@@ -94,9 +94,9 @@ export default function Online() {
         {!!error && <Text style={s.error}>{error}</Text>}
         {!roomId ? <>
           <TextInput style={s.input} value={name} onChangeText={setName} placeholder="Your name" maxLength={16} />
-          {AVATARS.map(a => button(a, () => setAvatar(a), a === avatar))}
+          <View style={s.wrap}>{AVATARS.map(a => button(a, () => setAvatar(a), a === avatar))}</View>
           <Text style={s.text}>Word difficulty (for a room you create)</Text>
-          {(["all", "easy", "medium", "hard"] as const).map(d => button(d, () => set({ difficulty: d }), d === difficulty))}
+          <View style={s.wrap}>{(["all", "easy", "medium", "hard"] as const).map(d => button(d, () => set({ difficulty: d }), d === difficulty))}</View>
           {button("Create room", () => {
             const all = DEFAULT_CATEGORIES.map(c => c.id), chosen = categoryIds.filter(id => all.includes(id));
             run({ action: "create", name, avatar, categoryIds: chosen.length ? chosen : all, imposters, difficulty });
@@ -149,12 +149,13 @@ export default function Online() {
   );
 }
 const s = StyleSheet.create({
+  wrap: { flexDirection: "row", flexWrap: "wrap", justifyContent: "center", gap: 8 },
   safe: { flex: 1, backgroundColor: COLORS.background },
   page: { padding: 20, gap: 10, width: "100%", maxWidth: 560, alignSelf: "center" },
   title: { fontSize: 28, fontWeight: "900", color: COLORS.ink, textAlign: "center" },
   text: { color: COLORS.ink, fontWeight: "700" }, white: { color: "#fff" },
   button: { backgroundColor: COLORS.purple, borderRadius: 14, padding: 13, alignItems: "center" },
-  plain: { backgroundColor: "#fff" },
-  input: { backgroundColor: "#fff", borderRadius: 14, padding: 14, color: COLORS.ink },
-  error: { color: "#C62F5F", fontWeight: "700" }
+  plain: { backgroundColor: "#262044" },
+  input: { backgroundColor: "#262044", borderRadius: 14, padding: 14, color: COLORS.ink },
+  error: { color: "#FF7AA2", fontWeight: "700" }
 });

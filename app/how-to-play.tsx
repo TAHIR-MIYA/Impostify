@@ -29,10 +29,10 @@ export default function HowToPlayScreen() {
 const styles = StyleSheet.create({
   safe: { flex: 1, backgroundColor: COLORS.background },
   container: { padding: 24, gap: 18 },
-  back: { width: 44, height: 44, borderRadius: 14, backgroundColor: "#fff", alignItems: "center", justifyContent: "center", marginBottom: 15 },
+  back: { width: 44, height: 44, borderRadius: 14, backgroundColor: "#262044", alignItems: "center", justifyContent: "center", marginBottom: 15 },
   title: { color: COLORS.ink, fontSize: 36, fontWeight: "900" },
   copy: { color: COLORS.muted, fontSize: 15, marginTop: -10, marginBottom: 8 },
-  step: { flexDirection: "row", gap: 14, backgroundColor: "#fff", borderRadius: 18, padding: 16 },
+  step: { flexDirection: "row", gap: 14, backgroundColor: "#262044", borderRadius: 18, padding: 16 },
   number: { width: 36, height: 36, borderRadius: 13, backgroundColor: "#EEE9FF", alignItems: "center", justifyContent: "center" },
   numberText: { color: COLORS.purple, fontWeight: "900", fontSize: 16 },
   stepTitle: { color: COLORS.ink, fontWeight: "900", fontSize: 15 },

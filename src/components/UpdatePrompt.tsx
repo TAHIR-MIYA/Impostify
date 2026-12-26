@@ -46,10 +46,10 @@ export function UpdatePrompt() {
 }
 const s = StyleSheet.create({
   shade: { flex: 1, backgroundColor: "#0009", alignItems: "center", justifyContent: "center", padding: 24 },
-  card: { width: "100%", maxWidth: 360, backgroundColor: "#fff", borderRadius: 26, padding: 24, gap: 14 },
+  card: { width: "100%", maxWidth: 360, backgroundColor: "#262044", borderRadius: 26, padding: 24, gap: 14 },
   title: { fontSize: 24, fontWeight: "900", color: COLORS.ink, textAlign: "center" },
   text: { color: COLORS.ink, textAlign: "center" },
-  error: { color: "#C62F5F", textAlign: "center", fontWeight: "700" },
+  error: { color: "#FF7AA2", textAlign: "center", fontWeight: "700" },
   button: { backgroundColor: COLORS.purple, borderRadius: 18, padding: 16, alignItems: "center" },
   label: { color: "#fff", fontWeight: "900", fontSize: 16 }
 });
