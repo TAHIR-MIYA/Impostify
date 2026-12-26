@@ -13,7 +13,7 @@ import { useGame } from "@/store/useGame";
 const AVATARS = ["🐱", "🦊", "🐼", "🤖", "👽", "🧙", "🦄", "🐸"];
 
 export default function Online() {
-  const { categoryIds, imposters, profile } = useGame();
+  const { categoryIds, imposters, profile, difficulty, set } = useGame();
   const [roomId, setRoomId] = useState("");
   const [room, setRoom] = useState<any>(null);
   const [members, setMembers] = useState<any[]>([]);
@@ -95,14 +95,17 @@ export default function Online() {
         {!roomId ? <>
           <TextInput style={s.input} value={name} onChangeText={setName} placeholder="Your name" maxLength={16} />
           {AVATARS.map(a => button(a, () => setAvatar(a), a === avatar))}
+          <Text style={s.text}>Word difficulty (for a room you create)</Text>
+          {(["all", "easy", "medium", "hard"] as const).map(d => button(d, () => set({ difficulty: d }), d === difficulty))}
           {button("Create room", () => {
             const all = DEFAULT_CATEGORIES.map(c => c.id), chosen = categoryIds.filter(id => all.includes(id));
-            run({ action: "create", name, avatar, categoryIds: chosen.length ? chosen : all, imposters });
+            run({ action: "create", name, avatar, categoryIds: chosen.length ? chosen : all, imposters, difficulty });
           })}
           <TextInput style={s.input} value={code} onChangeText={setCode} placeholder="Room code" autoCapitalize="characters" maxLength={6} />
           {button("Join room", () => run({ action: "join", name, avatar, code }))}
         </> : <>
           <Text style={s.title}>Room {room?.code}</Text>
+          <Text style={s.text}>Difficulty: {room?.difficulty ?? "all"}</Text>
           {members.map(m => <Text key={m.user_id} style={s.text}>{m.avatar} {m.name}{m.user_id === room?.host_id ? " (host)" : ""}: {m.ready ? "ready" : "not ready"}{online.includes(m.user_id) ? " 🟢" : " ⚪ away"}</Text>)}
           {!!room && !isHost && !!online.length && !online.includes(room.host_id) &&
             button("Host is away. Become host", async () => { await supabase?.rpc("claim_host", { r: roomId }); })}

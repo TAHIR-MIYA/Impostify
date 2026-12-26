@@ -3,7 +3,7 @@ import type { Category } from "@/types/game";
 export const DEFAULT_CATEGORIES: Category[] = [
   { id: "anime", name: "Anime & Manga", emoji: "🍥", description: "Anime, manga, characters and powers" },
   { id: "superheroes", name: "Superheroes", emoji: "🦸", description: "Marvel, DC, heroes and villains" },
-  { id: "indian-culture", name: "Indian Culture", emoji: "🇮🇳", description: "Food, festivals, places and cinema" },
+  { id: "indian-culture", name: "Indian Culture", emoji: "🪔", description: "Food, festivals, places and cinema" },
   { id: "games", name: "Video Games", emoji: "🎮", description: "Games, characters and worlds" },
   { id: "sports", name: "Sports", emoji: "🏏", description: "Sports, teams and athletes" },
   { id: "movies", name: "Movies & TV", emoji: "🎬", description: "Films, shows and characters" },

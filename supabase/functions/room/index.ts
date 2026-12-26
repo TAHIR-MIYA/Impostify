@@ -9,7 +9,7 @@ const cors = { "Access-Control-Allow-Origin": "*", "Access-Control-Allow-Headers
 const reply = (body: unknown, status = 200) => Response.json(body, { status, headers: cors });
 const who = { name: z.string().trim().min(1).max(16), avatar: z.string().min(1).max(8) };
 const Body = z.discriminatedUnion("action", [
-  z.object({ action: z.literal("create"), ...who, categoryIds: z.array(z.string()).min(1).max(30), imposters: z.number().int().min(1).max(3) }),
+  z.object({ action: z.literal("create"), ...who, categoryIds: z.array(z.string()).min(1).max(30), imposters: z.number().int().min(1).max(3), difficulty: z.enum(["all", "easy", "medium", "hard"]).default("all") }),
   z.object({ action: z.literal("join"), ...who, code: z.string().length(6) }),
   z.object({ action: z.literal("start"), roomId: z.string().uuid() }),
   z.object({ action: z.enum(["openVoting", "closeVoting", "again"]), roomId: z.string().uuid() }),
@@ -30,7 +30,7 @@ Deno.serve(async req => {
 
   if (b.action === "create") {
     for (let i = 0; i < 5; i++) {
-      const { data, error } = await db.from("rooms").insert({ code: makeCode(rng), host_id: user.id, category_ids: b.categoryIds, imposters: b.imposters }).select().single();
+      const { data, error } = await db.from("rooms").insert({ code: makeCode(rng), host_id: user.id, category_ids: b.categoryIds, imposters: b.imposters, difficulty: b.difficulty }).select().single();
       if (error) continue;
       const joined = await db.from("room_players").insert({ room_id: data.id, user_id: user.id, name: b.name, avatar: b.avatar, ready: true });
       return joined.error ? reply({ error: "Could not join the room" }, 500) : reply({ roomId: data.id });
@@ -62,7 +62,7 @@ Deno.serve(async req => {
   const lock = await db.from("rooms").update({ status: "starting" }).eq("id", room.id).eq("status", "lobby").select();
   if (!lock.data?.length) return reply({ error: "Already started" }, 409);
   try {
-    const round = createRound(members.map(m => m.user_id), WORDS, room.category_ids, room.imposters, [], rng);
+    const round = createRound(members.map(m => m.user_id), WORDS.filter(w => room.difficulty === "all" || w.difficulty === room.difficulty), room.category_ids, room.imposters, [], rng);
     const game = await db.from("games").insert({ room_id: room.id, word: round.word.word, slots: room.imposters }).select().single();
     if (game.error) throw game.error;
     const dealt = await db.from("game_players").insert(members.map(m => ({ game_id: game.data.id, room_id: room.id, user_id: m.user_id, secret: roleFor(round, m.user_id) })));
