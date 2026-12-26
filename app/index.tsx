@@ -1,4 +1,4 @@
-import { router } from "expo-router";
+import { Redirect, router, useLocalSearchParams } from "expo-router";
 import { LinearGradient } from "expo-linear-gradient";
 import { Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
@@ -16,7 +16,9 @@ const TILES = [
 
 export default function Home() {
   const { music, set } = useGame();
+  const { code } = useLocalSearchParams<{ code?: string }>();
   const go = (path: string) => { fx("tap"); router.push(path as never); };
+  if (code) return <Redirect href={{ pathname: "/online", params: { code } }} />;
   return (
     <LinearGradient colors={["#1D1240", "#3D1B4F", "#4A2438"]} style={s.fill}>
       <SafeAreaView style={s.fill}>

@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
-import { router } from "expo-router";
+import { router, useLocalSearchParams } from "expo-router";
 import AsyncStorage from "@react-native-async-storage/async-storage";
-import { Pressable, ScrollView, StyleSheet, Text, TextInput, View } from "react-native";
+import { Platform, Pressable, ScrollView, Share, StyleSheet, Text, TextInput, View } from "react-native";
 import { Screen } from "@/components/Screen";
 import { COLORS } from "@/theme";
 import { callRoom, supabase } from "@/services/supabase";
@@ -12,7 +12,11 @@ import { useGame } from "@/store/useGame";
 
 const AVATARS = ["🐱", "🦊", "🐼", "🤖", "👽", "🧙", "🦄", "🐸"];
 
+const WEB_URL = process.env.EXPO_PUBLIC_WEB_URL ?? "https://impostify-rust.vercel.app";
+
 export default function Online() {
+  const invited = useLocalSearchParams<{ code?: string }>().code?.toUpperCase().slice(0, 6) ?? "";
+  const [notice, setNotice] = useState("");
   const { categoryIds, imposters, profile, difficulty, set } = useGame();
   const [roomId, setRoomId] = useState("");
   const [room, setRoom] = useState<any>(null);
@@ -21,7 +25,7 @@ export default function Online() {
   const [secret, setSecret] = useState<any>(null);
   const [shown, setShown] = useState(false);
   const [name, setName] = useState(profile.name);
-  const [code, setCode] = useState("");
+  const [code, setCode] = useState(invited);
   const [avatar, setAvatar] = useState(profile.avatar);
   const [error, setError] = useState("");
   const [scores, setScores] = useState<any[]>([]);
@@ -31,7 +35,8 @@ export default function Online() {
   const [online, setOnline] = useState<string[]>([]);
   const [now, setNow] = useState(Date.now());
 
-  useEffect(() => { AsyncStorage.getItem("room").then(id => id && setRoomId(id)); }, []);
+  // An invite link takes priority over the room saved from last time.
+  useEffect(() => { if (!invited) AsyncStorage.getItem("room").then(id => id && setRoomId(id)); }, []);
   useEffect(() => {
     if (!supabase || !roomId) return;
     const db = supabase;
@@ -74,6 +79,15 @@ export default function Online() {
       return true;
     } catch (e) { setError((e as Error).message); return false; }
   };
+  const invite = async () => {
+    const link = `${WEB_URL}/?code=${room.code}`;
+    const message = `Join my Impostify room ${room.code}: ${link}`;
+    try {
+      if (Platform.OS !== "web") await Share.share({ message });
+      else if (navigator.share) await navigator.share({ text: message });
+      else { await navigator.clipboard.writeText(link); setNotice("Invite link copied"); }
+    } catch { setNotice(`Send this link: ${link}`); }
+  };
   const leave = async () => {
     await supabase?.from("room_players").delete().eq("room_id", roomId).eq("user_id", me);
     await AsyncStorage.removeItem("room");
@@ -102,10 +116,13 @@ export default function Online() {
             run({ action: "create", name, avatar, categoryIds: chosen.length ? chosen : all, imposters, difficulty });
           })}
           <TextInput style={s.input} value={code} onChangeText={setCode} placeholder="Room code" autoCapitalize="characters" maxLength={6} />
-          {button("Join room", () => run({ action: "join", name, avatar, code }))}
+          {button("Join room", () => name.trim() ? run({ action: "join", name, avatar, code }) : setError("Enter your name first"))}
+          {!!invited && <Text style={s.text}>You’re invited to room {invited}. Enter your name and tap Join room.</Text>}
         </> : <>
           <Text style={s.title}>Room {room?.code}</Text>
           <Text style={s.text}>Difficulty: {room?.difficulty ?? "all"}</Text>
+          {room?.status === "lobby" && button("📨 Invite friends", invite)}
+          {!!notice && <Text selectable style={s.text}>{notice}</Text>}
           {members.map(m => <Text key={m.user_id} style={s.text}>{m.avatar} {m.name}{m.user_id === room?.host_id ? " (host)" : ""}: {m.ready ? "ready" : "not ready"}{online.includes(m.user_id) ? " 🟢" : " ⚪ away"}</Text>)}
           {!!room && !isHost && !!online.length && !online.includes(room.host_id) &&
             button("Host is away. Become host", async () => { await supabase?.rpc("claim_host", { r: roomId }); })}
