@@ -1,0 +1,14 @@
+[
+  {
+    "relation": [
+      "delegate_permission/common.handle_all_urls"
+    ],
+    "target": {
+      "namespace": "android_app",
+      "package_name": "com.yourname.impostify",
+      "sha256_cert_fingerprints": [
+        "FF:08:66:AB:45:CC:46:74:42:13:34:9C:BF:14:B3:B4:1A:50:D4:DE:3B:2A:62:35:78:79:9F:05:93:DB:C1:6A"
+      ]
+    }
+  }
+]
