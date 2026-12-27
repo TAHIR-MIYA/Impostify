@@ -1,6 +1,6 @@
 import { Redirect, router, useLocalSearchParams } from "expo-router";
 import { LinearGradient } from "expo-linear-gradient";
-import { Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
+import { Platform, Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { COLORS } from "@/theme";
 import { Bob } from "@/components/Bob";
@@ -30,6 +30,11 @@ export default function Home() {
           <Text style={s.logo} adjustsFontSizeToFit numberOfLines={1}>Impostify</Text>
           <Text style={s.tag}>Who doesn’t know?</Text>
           <Pressable onPress={() => go("/setup")} style={({ pressed }) => [s.play, pressed && s.pressed]}><Text style={s.playText}>Play now</Text></Pressable>
+          {Platform.OS === "web" && (
+            <Pressable accessibilityRole="link" onPress={() => window.location.assign("/download.html")} style={({ pressed }) => [s.play, pressed && s.pressed]}>
+              <Text style={s.label}>📲 Download the Android app</Text>
+            </Pressable>
+          )}
           <View style={s.grid}>
             {TILES.map(([icon, label, path, color]) => (
               <Pressable key={label} onPress={() => go(path)} style={({ pressed }) => [s.tile, { backgroundColor: color }, pressed && s.pressed]}>
@@ -54,5 +59,6 @@ const s = StyleSheet.create({
   tile: { width: "48%", borderRadius: 22, padding: 16, alignItems: "center", gap: 4 },
   icon: { fontSize: 30 },
   label: { fontWeight: "800", color: "#FFFFFF" },
+  label2: { fontSize: 18, fontWeight: "900", color: COLORS.ink },
   pressed: { transform: [{ scale: 0.96 }] }
 });

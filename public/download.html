@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Download Impostify</title>
+<style>
+  body { margin: 0; min-height: 100vh; font-family: system-ui, sans-serif; color: #fff; text-align: center;
+         background: linear-gradient(#1d1240, #3d1b4f, #4a2438); }
+  main { max-width: 460px; margin: auto; padding: 32px 20px; }
+  h1 { font-size: 48px; margin: 8px 0; }
+  a.button { display: block; padding: 18px; margin: 14px 0; border-radius: 22px; font-size: 20px; font-weight: 800; text-decoration: none; }
+  .get { background: #ffd43b; color: #20123f; }
+  .web { background: #ffffff22; color: #fff; }
+  ol { text-align: left; background: #262044; border-radius: 22px; padding: 20px 20px 20px 40px; line-height: 1.7; }
+  img { width: 160px; border-radius: 32px; }
+</style>
+</head>
+<body>
+<main>
+  <img src="/favicon.ico" alt="" onerror="this.remove()">
+  <h1>Impostify</h1>
+  <p>Who doesn’t know?</p>
+  <a class="button get" id="get">⬇ Download for Android</a>
+  <p id="info"></p>
+  <a class="button web" href="/">Play in the browser</a>
+  <ol>
+    <li>Tap <b>Download for Android</b>.</li>
+    <li>Open the downloaded file.</li>
+    <li>If Android asks, allow your browser to install this app.</li>
+    <li>Tap <b>Install</b>.</li>
+  </ol>
+</main>
+<script>
+  // Change this to your public releases repository.
+  const REPO = "TAHIR-MIYA/Impostify";
+  document.getElementById("get").href = `https://github.com/${REPO}/releases/latest/download/impostify.apk`;
+  fetch(`https://api.github.com/repos/${REPO}/releases/latest`)
+    .then(r => r.ok ? r.json() : Promise.reject())
+    .then(release => {
+      const apk = release.assets.find(a => a.name === "impostify.apk");
+      if (!apk) return;
+      document.getElementById("info").textContent =
+        `${release.tag_name} · ${(apk.size / 1048576).toFixed(0)} MB · ${new Date(release.published_at).toLocaleDateString()}`;
+    })
+    .catch(() => {});
+</script>
+</body>
+</html>
