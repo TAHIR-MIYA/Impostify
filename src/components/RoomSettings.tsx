@@ -6,7 +6,8 @@ export type Settings = {
   undercover: boolean; target: number; maxRevotes: number; showVotes: boolean;
 };
 
-export function RoomSettings({ value: v, onChange }: { value: Settings; onChange: (patch: Partial<Settings>) => void }) {
+export function RoomSettings({ value: v, onChange, hideCategories }:
+  { value: Settings; onChange: (patch: Partial<Settings>) => void; hideCategories?: boolean }) {
   const chip = (label: string, on: boolean, press: () => void) => (
     <Pressable key={label} style={[s.chip, on && s.on]} onPress={press}><Text style={s.text}>{label}</Text></Pressable>
   );
@@ -14,7 +15,7 @@ export function RoomSettings({ value: v, onChange }: { value: Settings; onChange
   const ids = v.categoryIds;
   return (
     <View style={{ gap: 8 }}>
-      {row("Categories", DEFAULT_CATEGORIES.map(c => chip(`${c.emoji} ${c.name}`, ids.includes(c.id), () => {
+      {!hideCategories && row("Categories", DEFAULT_CATEGORIES.map(c => chip(`${c.emoji} ${c.name}`, ids.includes(c.id), () => {
         const next = ids.includes(c.id) ? ids.filter(x => x !== c.id) : [...ids, c.id];
         if (next.length) onChange({ categoryIds: next });
       })))}

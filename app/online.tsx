@@ -146,8 +146,9 @@ export default function Online() {
           <Text style={s.title}>Room {room?.code}</Text>
           <Text style={s.text}>Difficulty: {room?.difficulty ?? "all"}{room?.undercover ? " · Undercover" : ""}</Text>
           {room?.status === "lobby" && button("📨 Invite friends", invite)}
-          {room?.status === "lobby" && isHost && button("🗂️ Open Categories screen", () => router.push("/categories"), false)}
+          {room?.status === "lobby" && isHost && button(`🗂️ Categories (${room.category_ids.length} selected)`, () => router.push("/categories"), false)}
           {room?.status === "lobby" && isHost && <RoomSettings
+            hideCategories
             value={{ categoryIds, imposters: room.imposters, difficulty: room.difficulty, undercover: room.undercover,
               target: room.target, maxRevotes: room.max_revotes, showVotes: room.show_votes }}
             onChange={patch => patch.categoryIds
