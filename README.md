@@ -1,61 +1,125 @@
+<div align="center">
+
+<img src="assets/images/icon.png" width="160" alt="Impostify icon">
+
 # Impostify
 
-A colorful Expo + React Native starter for Android and web.
+**Who doesn’t know?** A social deduction party game for Android and the web.
 
-## Phase 1 included
-- Expo Router app foundation
-- Responsive colorful home screen
-- Play, how-to-play and settings entry points
-- Game rules configuration matching your decisions:
-  - Imposter wins by surviving the vote OR guessing the secret word after being caught
-  - Imposter receives a vague hint
-  - With multiple imposters, the normal team must eliminate ALL imposters
-- TypeScript types and reusable theme tokens
+[▶ Play now](https://impostify-rust.vercel.app) · [📲 Download for Android](https://impostify-rust.vercel.app/download.html) · [📦 Releases](https://github.com/TAHIR-MIYA/Impostify/releases)
 
-## Requirements
-- Node.js LTS
-- npm
-- Expo Go (Android) for device testing
+</div>
 
-## Run
+---
+
+## 🎮 How to play
+
+1. Everyone gets the same secret word, except the imposter, who gets only a hint.
+2. Take turns giving one clue each. Be clear enough to prove you know, but not so clear that the imposter works it out.
+3. Vote for who you think the imposter is.
+4. If every imposter is caught, they get **one shared guess** at the word. A correct guess steals the win.
+
+| Result | Points |
+|---|---|
+| Voting for an imposter | +2 |
+| Winning as imposter (survive or guess) | +3 each |
+
+A tie triggers a revote. If it stays tied, any imposter in the tie survives.
+
+## ✨ Features
+
+- **Local play:** 3–15 players passing one phone, fully offline once the app is installed.
+- **Online play:** private rooms with six-character codes and invite links.
+- **1–3 imposters**, depending on group size.
+- **1,040 words** in 20 categories, with easy, medium and hard levels.
+- **Undercover mode:** the imposter gets a similar word and doesn’t know it.
+- **Game nights:** target score, awards and sharing.
+- **Custom words and categories** for local games, with CSV import and export.
+- Hold-to-reveal cards, drumroll, music, sound effects, vibration and animations.
+- In-app update prompt powered by EAS Update.
+
+## 🛠️ Built with
+
+Expo (React Native) · Expo Router · TypeScript · Zustand · Reanimated · Supabase (Postgres, Auth, Realtime, Edge Functions) · Vercel
+
+## 🚀 Run it locally
+
+You need Node.js 20.19 or newer.
+
 ```bash
+git clone https://github.com/TAHIR-MIYA/Impostify.git
+cd Impostify
 npm install
-npx expo start
+npx expo start        # press w for web
 ```
-Press `w` for web, or scan the QR code with Expo Go.
 
-If the installed Expo SDK reports dependency mismatches, run:
+Local play needs no further setup.
+
+### Online play
+
+1. Create a Supabase project and enable **anonymous sign-ins**.
+2. Create a `.env` file:
+   ```
+   EXPO_PUBLIC_SUPABASE_URL=your-project-url
+   EXPO_PUBLIC_SUPABASE_ANON_KEY=your-anon-key
+   ```
+3. Set up the backend:
+   ```bash
+   npx supabase login
+   npx supabase link
+   npx supabase db push --remote
+   npx supabase functions deploy room
+   ```
+
+Never commit `.env` or put the service-role key in the app.
+
+## 📦 Build and release
+
 ```bash
-npx expo install --fix
+# Android APK
+npx eas-cli build -p android --profile preview
+
+# Send screen and game-code changes to installed apps
+npx eas-cli update --channel preview --environment preview --message "What changed"
+
+# Web build (output in dist/)
+npx expo export -p web
 ```
 
-## Phase 2
-Players and avatars, categories, custom words, offline storage and private role reveal. Run `npm test`.
+Native changes, such as a new icon or permission, need a new APK. Attach it to a GitHub release as `impostify.apk` so the download page picks it up.
 
-## Phase 3
-Discussion, voting, revotes, final guess, results and scoring.
+## ✅ Tests
 
-## Phase 4
-Scoreboard and statistics, custom categories and words, CSV import/export.
+```bash
+npm test
+npm run typecheck
+```
 
-## Phase 5 (part 1): online rooms
-1. Create a Supabase project and enable anonymous sign-ins (Authentication settings).
-2. Copy `.env.example` to `.env` and add the project URL and anon key.
-3. `npx supabase init` (if asked), `npx supabase login`, `npx supabase link`, `npx supabase db push`, `npx supabase functions deploy room`.
+## 📁 Project structure
 
-Room settings use the categories and imposter count chosen in local setup.
+```
+app/          Screens (Expo Router)
+src/engine/   Game rules, independent of the UI
+src/data/     Words and categories
+src/store/    Saved state
+supabase/     Database migrations and Edge Function
+tests/        Engine, word list and database rule tests
+public/       Download page and static files
+```
 
-Part 2 adds online voting, revotes, final guess, results and scores. Apply it with `npx supabase db push` and `npx supabase functions deploy room`.
+## 🔒 Security
 
-## Next: phase 6
-Animations, sounds, responsive web polish and Android builds.
+- Secret words and roles are chosen on the server.
+- Row Level Security limits each player to their own role card.
+- Votes are checked on the server.
 
-## Notes
-Change `com.yourname.impostify` in `app.json` before creating a production Android build.
+## 🗺️ Not yet included
 
-## Phase 6
-Sounds, haptics, animations and settings.
+- Voice chat
+- A different hint for every word
+- Online voting timer and online custom words
+- Language and theme options
 
-Android APK: `npx eas-cli login`, then `npx eas-cli build -p android --profile preview`. Add the two `EXPO_PUBLIC_SUPABASE_*` values as EAS environment variables, since `.env` is not uploaded.
+---
 
-Web: `npx expo export -p web`, then host the `dist` folder.
+<div align="center">Made by Tahir</div>
