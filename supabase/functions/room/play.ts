@@ -1,3 +1,4 @@
+import { addRound } from "../../../src/engine/awards.ts";
 import { allCaught, isCorrectGuess, roundPoints, tally } from "../../../src/engine/match.ts";
 
 type Result = "survived" | "guessed" | "normal";
@@ -21,7 +22,13 @@ export async function play(db: any, userId: string, b: { action: string; roomId:
     const { data: old } = await db.from("scores").select().eq("room_id", room.id);
     const rows = ids.map(id => ({ room_id: room.id, user_id: id, points: (old.find((s: any) => s.user_id === id)?.points ?? 0) + points[id] }));
     await db.from("scores").upsert(rows);
-    await db.from("rooms").update({ status: "done", view: { ...room.view, result, word: game.word, decoy: game.decoy, imposterIds: imposters, points } }).eq("id", room.id);
+    const { data: people } = await db.from("room_players").select("user_id, name").eq("room_id", room.id);
+    const { data: allVotes } = await db.from("votes").select("target").eq("game_id", game.id);
+    const received: Record<string, number> = {};
+    for (const v of allVotes ?? []) received[v.target] = (received[v.target] ?? 0) + 1;
+    const players = ids.map(id => ({ id, name: people?.find((p: any) => p.user_id === id)?.name ?? "Player who left" }));
+    const night = addRound(room.night ?? {}, players, imposters, points, result !== "normal", correct, received);
+    await db.from("rooms").update({ status: "done", night, view: { ...room.view, result, word: game.word, decoy: game.decoy, imposterIds: imposters, points } }).eq("id", room.id);
   };
 
   const count = async () => {
@@ -59,6 +66,14 @@ export async function play(db: any, userId: string, b: { action: string; roomId:
     if (!imposters.includes(userId)) throw new Refused("Only an imposter can guess");
     if (!(await lock("guess", "finishing"))) throw new Refused("The guess is closed");
     await finish(isCorrectGuess(b.word!, game.word) ? "guessed" : "normal", game.correct_ids);
+  } else if (b.action === "endNight") {
+    host();
+    if (room.status !== "done") throw new Refused("Finish the round first");
+    await db.from("rooms").update({ view: { ...room.view, ended: true } }).eq("id", room.id).eq("status", "done");
+  } else if (b.action === "newNight") {
+    host();
+    if (!(await lock("done", "lobby"))) throw new Refused("Finish the round first");
+    await db.from("rooms").update({ night: {} }).eq("id", room.id);
   } else if (b.action === "again") {
     host();
     if (!(await lock("done", "lobby"))) throw new Refused("Finish the round first");

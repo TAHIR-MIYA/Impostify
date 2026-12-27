@@ -9,10 +9,10 @@ const cors = { "Access-Control-Allow-Origin": "*", "Access-Control-Allow-Headers
 const reply = (body: unknown, status = 200) => Response.json(body, { status, headers: cors });
 const who = { name: z.string().trim().min(1).max(16), avatar: z.string().min(1).max(8) };
 const Body = z.discriminatedUnion("action", [
-  z.object({ action: z.literal("create"), ...who, categoryIds: z.array(z.string()).min(1).max(30), imposters: z.number().int().min(1).max(3), difficulty: z.enum(["all", "easy", "medium", "hard"]).default("all"), undercover: z.boolean().default(false) }),
+  z.object({ action: z.literal("create"), ...who, categoryIds: z.array(z.string()).min(1).max(30), imposters: z.number().int().min(1).max(3), difficulty: z.enum(["all", "easy", "medium", "hard"]).default("all"), undercover: z.boolean().default(false), target: z.union([z.literal(0), z.literal(10), z.literal(15), z.literal(20)]).default(0) }),
   z.object({ action: z.literal("join"), ...who, code: z.string().length(6) }),
   z.object({ action: z.literal("start"), roomId: z.string().uuid() }),
-  z.object({ action: z.enum(["openVoting", "closeVoting", "again"]), roomId: z.string().uuid() }),
+  z.object({ action: z.enum(["openVoting", "closeVoting", "again", "endNight", "newNight"]), roomId: z.string().uuid() }),
   z.object({ action: z.literal("vote"), roomId: z.string().uuid(), target: z.string().uuid(), ballot: z.number().int().min(0) }),
   z.object({ action: z.literal("guess"), roomId: z.string().uuid(), word: z.string().trim().min(1).max(60) })
 ]);
@@ -33,7 +33,7 @@ async function handle(req: Request, stats: { queries: number; action: string }) 
 
   if (b.action === "create") {
     for (let i = 0; i < 5; i++) {
-      const { data, error } = await db.from("rooms").insert({ code: makeCode(rng), host_id: user.id, category_ids: b.categoryIds, imposters: b.imposters, difficulty: b.difficulty, undercover: b.undercover }).select().single();
+      const { data, error } = await db.from("rooms").insert({ code: makeCode(rng), host_id: user.id, category_ids: b.categoryIds, imposters: b.imposters, difficulty: b.difficulty, undercover: b.undercover, target: b.target }).select().single();
       if (error) continue;
       const joined = await db.from("room_players").insert({ room_id: data.id, user_id: user.id, name: b.name, avatar: b.avatar, ready: true });
       return joined.error ? reply({ error: "Could not join the room" }, 500) : reply({ roomId: data.id });

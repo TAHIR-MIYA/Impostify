@@ -5,6 +5,8 @@ import { Platform, Pressable, ScrollView, Share, StyleSheet, Text, TextInput, Vi
 import { Screen } from "@/components/Screen";
 import { COLORS } from "@/theme";
 import { callRoom, supabase } from "@/services/supabase";
+import { champions, Night } from "@/engine/awards";
+import { NightCard } from "@/components/NightCard";
 import { Drumroll } from "@/components/Drumroll";
 import { Confetti } from "@/components/Effects";
 import { DEFAULT_CATEGORIES } from "@/data/categories";
@@ -17,7 +19,7 @@ const WEB_URL = process.env.EXPO_PUBLIC_WEB_URL ?? "https://impostify-rust.verce
 export default function Online() {
   const invited = useLocalSearchParams<{ code?: string }>().code?.toUpperCase().slice(0, 6) ?? "";
   const [notice, setNotice] = useState("");
-  const { categoryIds, imposters, profile, difficulty, undercover, set } = useGame();
+  const { categoryIds, imposters, profile, difficulty, undercover, target, set } = useGame();
   const [roomId, setRoomId] = useState("");
   const [room, setRoom] = useState<any>(null);
   const [members, setMembers] = useState<any[]>([]);
@@ -28,7 +30,6 @@ export default function Online() {
   const [code, setCode] = useState(invited);
   const [avatar, setAvatar] = useState(profile.avatar);
   const [error, setError] = useState("");
-  const [scores, setScores] = useState<any[]>([]);
   const [pick, setPick] = useState("");
   const [voted, setVoted] = useState("");
   const [guess, setGuess] = useState("");
@@ -47,8 +48,6 @@ export default function Online() {
         db.from("room_players").select().eq("room_id", roomId).order("joined_at")
       ]);
       setMe(auth.session?.user.id ?? ""); setRoom(r.data); setMembers(p.data ?? []);
-      const s = await db.from("scores").select().eq("room_id", roomId).order("points", { ascending: false });
-      setScores(s.data ?? []);
       if (r.data?.status === "lobby") { setSecret(null); setShown(false); setPick(""); setVoted(""); setGuess(""); }
       else {
         const own = await db.from("game_players").select("secret").eq("room_id", roomId).order("created_at", { ascending: false }).limit(1).maybeSingle();
@@ -99,6 +98,9 @@ export default function Online() {
   const mine = members.find(m => m.user_id === me);
   const view = room?.view ?? {};
   const isHost = room?.host_id === me;
+  const night = room?.night ?? {};
+  const winners = champions(night, room?.target ?? 0);
+  const nightOver = !!view.ended || winners.length > 0;
   const who = (id: string) => members.find(m => m.user_id === id)?.name ?? "Player who left";
   const ballotKey = `${view.players?.join()}:${view.ballot}:${secret?.word ?? secret?.hint}`;
 
@@ -112,9 +114,11 @@ export default function Online() {
           <Text style={s.text}>Word difficulty (for a room you create)</Text>
           <View style={s.wrap}>{(["all", "easy", "medium", "hard"] as const).map(d => button(d, () => set({ difficulty: d }), d === difficulty))}</View>
           {button(`Undercover mode: ${undercover ? "on" : "off"}`, () => set({ undercover: !undercover }), undercover)}
+          <Text style={s.text}>Play until</Text>
+          <View style={s.wrap}>{[0, 10, 15, 20].map(n => button(n ? `${n} points` : "No limit", () => set({ target: n }), n === target))}</View>
           {button("Create room", () => {
             const all = DEFAULT_CATEGORIES.map(c => c.id), chosen = categoryIds.filter(id => all.includes(id));
-            run({ action: "create", name, avatar, categoryIds: chosen.length ? chosen : all, imposters, difficulty, undercover });
+            run({ action: "create", name, avatar, categoryIds: chosen.length ? chosen : all, imposters, difficulty, undercover, target });
           })}
           <TextInput style={s.input} value={code} onChangeText={setCode} placeholder="Room code" autoCapitalize="characters" maxLength={6} />
           {button("Join room", () => name.trim() ? run({ action: "join", name, avatar, code }) : setError("Enter your name first"))}
@@ -156,9 +160,17 @@ export default function Online() {
             <Confetti />
             <Text style={s.title}>{view.result === "normal" ? "The crew wins!" : "Imposters win!"}</Text>
             <Text style={s.text}>Word: {view.word}.{view.decoy ? ` Undercover word: ${view.decoy}.` : ""} Imposters: {view.imposterIds.map(who).join(", ")}</Text>
-            {scores.map(x => <Text key={x.user_id} style={s.text}>{who(x.user_id)}: {x.points} (+{view.points[x.user_id] ?? 0})</Text>)}
-            {isHost && button("Play again", async () => { if (await run({ action: "again", roomId })) await run({ action: "start", roomId }); })}
-            {isHost && button("Back to lobby", () => run({ action: "again", roomId }), false)}
+            {winners.length > 0 && <Text style={s.title}>👑 {winners.join(" and ")} won the night!</Text>}
+            {Object.values(night as Night).sort((x, y) => y.points - x.points).map(p =>
+              <Text key={p.name} style={s.text}>{p.name}: {p.points}{room.target ? ` / ${room.target}` : ""}</Text>)}
+            {nightOver ? <>
+              <NightCard night={night} />
+              {isHost && button("Start a new night", () => run({ action: "newNight", roomId }))}
+            </> : isHost && <>
+              {button("Play again", async () => { if (await run({ action: "again", roomId })) await run({ action: "start", roomId }); })}
+              {button("Back to lobby", () => run({ action: "again", roomId }), false)}
+              {button("End game night", () => run({ action: "endNight", roomId }), false)}
+            </>}
           </Drumroll>}
           {button("Leave room", leave, false)}
         </>}
