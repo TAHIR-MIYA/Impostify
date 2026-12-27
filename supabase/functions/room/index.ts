@@ -8,8 +8,17 @@ import { makeCode } from "../../../src/engine/code.ts";
 const cors = { "Access-Control-Allow-Origin": "*", "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type" };
 const reply = (body: unknown, status = 200) => Response.json(body, { status, headers: cors });
 const who = { name: z.string().trim().min(1).max(16), avatar: z.string().min(1).max(8) };
+const settings = {
+  categoryIds: z.array(z.string()).min(1).max(30), imposters: z.number().int().min(1).max(3),
+  difficulty: z.enum(["all", "easy", "medium", "hard"]), undercover: z.boolean(),
+  target: z.union([z.literal(0), z.literal(10), z.literal(15), z.literal(20)]),
+  maxRevotes: z.number().int().min(0).max(3), showVotes: z.boolean()
+};
+const columns = (b: any) => ({ category_ids: b.categoryIds, imposters: b.imposters, difficulty: b.difficulty,
+  undercover: b.undercover, target: b.target, max_revotes: b.maxRevotes, show_votes: b.showVotes });
 const Body = z.discriminatedUnion("action", [
-  z.object({ action: z.literal("create"), ...who, categoryIds: z.array(z.string()).min(1).max(30), imposters: z.number().int().min(1).max(3), difficulty: z.enum(["all", "easy", "medium", "hard"]).default("all"), undercover: z.boolean().default(false), target: z.union([z.literal(0), z.literal(10), z.literal(15), z.literal(20)]).default(0) }),
+  z.object({ action: z.literal("create"), ...who, ...settings }),
+  z.object({ action: z.literal("settings"), roomId: z.string().uuid(), ...settings }),
   z.object({ action: z.literal("join"), ...who, code: z.string().length(6) }),
   z.object({ action: z.literal("start"), roomId: z.string().uuid() }),
   z.object({ action: z.enum(["openVoting", "closeVoting", "again", "endNight", "newNight"]), roomId: z.string().uuid() }),
@@ -33,7 +42,7 @@ async function handle(req: Request, stats: { queries: number; action: string }) 
 
   if (b.action === "create") {
     for (let i = 0; i < 5; i++) {
-      const { data, error } = await db.from("rooms").insert({ code: makeCode(rng), host_id: user.id, category_ids: b.categoryIds, imposters: b.imposters, difficulty: b.difficulty, undercover: b.undercover, target: b.target }).select().single();
+      const { data, error } = await db.from("rooms").insert({ code: makeCode(rng), host_id: user.id, ...columns(b) }).select().single();
       if (error) continue;
       const joined = await db.from("room_players").insert({ room_id: data.id, user_id: user.id, name: b.name, avatar: b.avatar, ready: true });
       return joined.error ? reply({ error: "Could not join the room" }, 500) : reply({ roomId: data.id });
@@ -50,6 +59,11 @@ async function handle(req: Request, stats: { queries: number; action: string }) 
     if ((members?.length ?? 0) >= 15) return reply({ error: "Room is full" }, 409);
     const { error } = await db.from("room_players").insert({ room_id: room.id, user_id: user.id, name: b.name, avatar: b.avatar });
     return error ? reply({ error: "That name is taken" }, 409) : reply({ roomId: room.id });
+  }
+
+  if (b.action === "settings") {
+    const { data } = await db.from("rooms").update(columns(b)).eq("id", b.roomId).eq("host_id", user.id).eq("status", "lobby").select();
+    return data?.length ? reply({ ok: true }) : reply({ error: "Only the host can change settings, in the lobby" }, 409);
   }
 
   if (b.action !== "start") {

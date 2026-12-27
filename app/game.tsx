@@ -10,6 +10,7 @@ import { NightCard } from "@/components/NightCard";
 import { Drumroll } from "@/components/Drumroll";
 import { Confetti } from "@/components/Effects";
 import { fx } from "@/services/fx";
+import { WordPicker } from "@/components/WordPicker";
 import { useGame } from "@/store/useGame";
 
 type Result = "survived" | "guessed" | "normal";
@@ -103,7 +104,7 @@ export default function Game() {
         {phase === "guess" && <>
           {title("Caught! One last guess")}
           <Text style={s.text}>Hand the device to {round.imposterIds.map(name).join(", ")}.</Text>
-          <TextInput style={s.input} value={guess} onChangeText={setGuess} placeholder="What was the secret word?" />
+          <WordPicker categoryId={round.word.categoryId} value={guess} onChange={setGuess} />
           {button("Lock in guess", () => guess.trim() && finish(isCorrectGuess(guess, round.word.word) ? "guessed" : "normal", correct))}
         </>}
         {phase === "done" && <Drumroll>

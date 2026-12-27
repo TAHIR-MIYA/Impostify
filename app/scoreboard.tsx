@@ -6,7 +6,7 @@ import { COLORS } from "@/theme";
 import { useGame } from "@/store/useGame";
 
 export default function Scoreboard() {
-  const { stats, set } = useGame();
+  const { stats, onlineStats, set } = useGame();
   const [sure, setSure] = useState(false);
   const ranked = Object.values(stats).sort((a, b) => b.points - a.points || b.wins - a.wins);
   return (
@@ -20,8 +20,16 @@ export default function Scoreboard() {
             <Text style={s.text}>Imposter wins {p.imposterWins}, crew wins {p.crewWins}</Text>
           </View>
         ))}
-        {!!ranked.length && (
-          <Pressable onPress={() => { if (sure) set({ stats: {}, scores: {} }); setSure(!sure); }}>
+        <Text style={s.title}>Online</Text>
+        {!Object.keys(onlineStats).length && <Text style={s.text}>Online results you see on this device appear here.</Text>}
+        {Object.values(onlineStats).sort((a, b) => b.points - a.points).map((p, i) => (
+          <View key={p.name} style={s.card}>
+            <Text style={s.name}>{i + 1}. {p.name}: {p.points} points</Text>
+            <Text style={s.text}>Played {p.games}, won {p.wins}, imposter wins {p.imposterWins}</Text>
+          </View>
+        ))}
+        {!!(ranked.length || Object.keys(onlineStats).length) && (
+          <Pressable onPress={() => { if (sure) set({ stats: {}, scores: {}, onlineStats: {} }); setSure(!sure); }}>
             <Text style={s.link}>{sure ? "Tap again to erase all scores" : "Reset scores"}</Text>
           </Pressable>
         )}

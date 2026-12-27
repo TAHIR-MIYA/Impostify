@@ -39,7 +39,8 @@ export async function play(db: any, userId: string, b: { action: string; roomId:
     const correct = [...new Set([...game.correct_ids, ...cast.filter((v: any) => imposters.includes(v.target)).map((v: any) => v.voter)])] as string[];
     const revote = t.tied.length > 0 && game.ballot < room.max_revotes;
     await db.from("games").update({ out_ids: out, correct_ids: correct, tied_ids: t.tied, slots: revote ? t.left : game.slots, ballot: game.ballot + (revote ? 1 : 0) }).eq("id", game.id);
-    const view = { ...room.view, out, tied: t.tied, counts: t.counts, voted: 0, ballot: game.ballot + (revote ? 1 : 0) };
+    const history = room.show_votes ? [...(room.view.history ?? []), ...cast.map((v: any) => ({ round: game.ballot + 1, voter: v.voter, target: v.target }))] : [];
+    const view = { ...room.view, history, out, tied: t.tied, counts: t.counts, voted: 0, ballot: game.ballot + (revote ? 1 : 0) };
     room.view = view;
     if (revote) await db.from("rooms").update({ status: "voting", view }).eq("id", room.id);
     else if (allCaught(imposters, out)) await db.from("rooms").update({ status: "guess", view }).eq("id", room.id);

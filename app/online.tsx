@@ -10,6 +10,9 @@ import { NightCard } from "@/components/NightCard";
 import { Drumroll } from "@/components/Drumroll";
 import { Confetti } from "@/components/Effects";
 import { DEFAULT_CATEGORIES } from "@/data/categories";
+import { RoomSettings } from "@/components/RoomSettings";
+import { WordPicker } from "@/components/WordPicker";
+import { applyRound } from "@/engine/stats";
 import { useGame } from "@/store/useGame";
 
 const AVATARS = ["🐱", "🦊", "🐼", "🤖", "👽", "🧙", "🦄", "🐸"];
@@ -19,7 +22,7 @@ const WEB_URL = process.env.EXPO_PUBLIC_WEB_URL ?? "https://impostify-rust.verce
 export default function Online() {
   const invited = useLocalSearchParams<{ code?: string }>().code?.toUpperCase().slice(0, 6) ?? "";
   const [notice, setNotice] = useState("");
-  const { categoryIds, imposters, profile, difficulty, undercover, target, set } = useGame();
+  const { categoryIds, imposters, profile, difficulty, undercover, target, maxRevotes, anonymous, set } = useGame();
   const [roomId, setRoomId] = useState("");
   const [room, setRoom] = useState<any>(null);
   const [members, setMembers] = useState<any[]>([]);
@@ -70,6 +73,13 @@ export default function Online() {
     return () => { clearInterval(slow); clearInterval(fast); };
   }, [roomId]);
 
+  useEffect(() => {
+    const v = room?.view, key = `${room?.id}:${v?.endsAt}`, state = useGame.getState();
+    if (room?.status !== "done" || !v?.points || !members.length || state.seenRounds.includes(key)) return;
+    const people = v.players.map((id: string) => ({ id, name: members.find(m => m.user_id === id)?.name ?? "Player who left" }));
+    state.set({ onlineStats: applyRound(state.onlineStats, people, v.imposterIds, v.points, v.result === "normal"), seenRounds: [...state.seenRounds, key].slice(-100) });
+  }, [room, members]);
+
   const run = async (body: object) => {
     try {
       setError("");
@@ -111,14 +121,11 @@ export default function Online() {
         {!roomId ? <>
           <TextInput style={s.input} value={name} onChangeText={setName} placeholder="Your name" maxLength={16} />
           <View style={s.wrap}>{AVATARS.map(a => button(a, () => setAvatar(a), a === avatar))}</View>
-          <Text style={s.text}>Word difficulty (for a room you create)</Text>
-          <View style={s.wrap}>{(["all", "easy", "medium", "hard"] as const).map(d => button(d, () => set({ difficulty: d }), d === difficulty))}</View>
-          {button(`Undercover mode: ${undercover ? "on" : "off"}`, () => set({ undercover: !undercover }), undercover)}
-          <Text style={s.text}>Play until</Text>
-          <View style={s.wrap}>{[0, 10, 15, 20].map(n => button(n ? `${n} points` : "No limit", () => set({ target: n }), n === target))}</View>
+          <RoomSettings value={{ categoryIds, imposters, difficulty, undercover, target, maxRevotes, showVotes: !anonymous }}
+            onChange={({ showVotes, ...patch }) => set(showVotes === undefined ? patch : { anonymous: !showVotes })} />
           {button("Create room", () => {
             const all = DEFAULT_CATEGORIES.map(c => c.id), chosen = categoryIds.filter(id => all.includes(id));
-            run({ action: "create", name, avatar, categoryIds: chosen.length ? chosen : all, imposters, difficulty, undercover, target });
+            run({ action: "create", name, avatar, categoryIds: chosen.length ? chosen : all, imposters, difficulty, undercover, target, maxRevotes, showVotes: !anonymous });
           })}
           <TextInput style={s.input} value={code} onChangeText={setCode} placeholder="Room code" autoCapitalize="characters" maxLength={6} />
           {button("Join room", () => name.trim() ? run({ action: "join", name, avatar, code }) : setError("Enter your name first"))}
@@ -127,6 +134,11 @@ export default function Online() {
           <Text style={s.title}>Room {room?.code}</Text>
           <Text style={s.text}>Difficulty: {room?.difficulty ?? "all"}{room?.undercover ? " · Undercover" : ""}</Text>
           {room?.status === "lobby" && button("📨 Invite friends", invite)}
+          {room?.status === "lobby" && isHost && <RoomSettings
+            value={{ categoryIds: room.category_ids, imposters: room.imposters, difficulty: room.difficulty, undercover: room.undercover,
+              target: room.target, maxRevotes: room.max_revotes, showVotes: room.show_votes }}
+            onChange={patch => run({ action: "settings", roomId, categoryIds: room.category_ids, imposters: room.imposters, difficulty: room.difficulty,
+              undercover: room.undercover, target: room.target, maxRevotes: room.max_revotes, showVotes: room.show_votes, ...patch })} />}
           {!!notice && <Text selectable style={s.text}>{notice}</Text>}
           {members.map(m => <Text key={m.user_id} style={s.text}>{m.avatar} {m.name}{m.user_id === room?.host_id ? " (host)" : ""}: {m.ready ? "ready" : "not ready"}{online.includes(m.user_id) ? " 🟢" : " ⚪ away"}</Text>)}
           {!!room && !isHost && !!online.length && !online.includes(room.host_id) &&
@@ -143,7 +155,7 @@ export default function Online() {
             {isHost && button("Open voting", () => run({ action: "openVoting", roomId }))}
           </>}
           {room?.status === "voting" && <>
-            <Text style={s.text}>{view.ballot ? "Tie, vote again. " : ""}{view.voted} of {view.players.length} voted</Text>
+            <Text style={s.text}>{view.ballot ? `Tie! Revote ${view.ballot} of ${room.max_revotes} between ${view.tied.map(who).join(", ")}. ` : ""}{view.voted} of {view.players.length} voted</Text>
             {voted !== ballotKey && view.players
               .filter((id: string) => id !== me && !view.out.includes(id) && (!view.ballot || view.tied.includes(id)))
               .map((id: string) => button(who(id), () => setPick(id), pick === id))}
@@ -152,8 +164,10 @@ export default function Online() {
             })}
             {isHost && button("Close voting now", () => run({ action: "closeVoting", roomId }), false)}
           </>}
+          {["voting", "guess", "done"].includes(room?.status) && view.history?.map((h: any, i: number) =>
+            <Text key={i} style={s.text}>Vote {h.round}: {who(h.voter)} → {who(h.target)}</Text>)}
           {room?.status === "guess" && (view.out.includes(me) ? <>
-            <TextInput style={s.input} value={guess} onChangeText={setGuess} placeholder="Guess the secret word" maxLength={60} />
+            <WordPicker categoryId={secret?.categoryId ?? ""} value={guess} onChange={setGuess} />
             {button("Lock in guess", () => run({ action: "guess", roomId, word: guess }))}
           </> : <Text style={s.text}>The imposters were caught and get one guess.</Text>)}
           {room?.status === "done" && <Drumroll>

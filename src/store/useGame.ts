@@ -18,6 +18,7 @@ type State = {
   music: boolean;
   undercover: boolean;
   target: number; night: Night;
+  onlineStats: Stats; seenRounds: string[];
   set: (patch: Partial<State>) => void;
   start: () => void;
 };
@@ -25,6 +26,7 @@ type State = {
 export const useGame = create<State>()(persist((set, get) => ({
   players: [], categoryIds: ["food", "animals"], imposters: 1, custom: [], used: [], round: null,
   seconds: 120, maxRevotes: 1, anonymous: true, scores: {},
+  onlineStats: {}, seenRounds: [],
   target: 0, night: {},
   undercover: false,
   music: true,
