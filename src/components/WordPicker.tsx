@@ -6,10 +6,11 @@ export function WordPicker({ categoryId, value, onChange }: { categoryId: string
   const custom = useGame(s => s.custom);
   const all = [...WORDS, ...custom].filter(w => w.categoryId === categoryId).map(w => w.word).sort();
   const q = value.trim().toLowerCase();
-  const shown = all.includes(value) ? all : all.filter(w => w.toLowerCase().includes(q));
+  // Suggest only after typing, so the word list is never laid out in full.
+  const shown = q ? all.filter(w => w.toLowerCase().includes(q)).slice(0, 8) : [];
   return (
     <View style={{ gap: 10 }}>
-      <TextInput style={s.input} value={value} onChangeText={onChange} placeholder="Search or type your guess" maxLength={60} />
+      <TextInput style={s.input} value={value} onChangeText={onChange} placeholder="Type your guess" maxLength={60} />
       <View style={s.wrap}>{shown.map(w => (
         <Pressable key={w} style={[s.chip, w === value && s.on]} onPress={() => onChange(w)}><Text style={s.text}>{w}</Text></Pressable>
       ))}</View>
