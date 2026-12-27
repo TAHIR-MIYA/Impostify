@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { router, useLocalSearchParams } from "expo-router";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import { Platform, Pressable, ScrollView, Share, StyleSheet, Text, TextInput, View } from "react-native";
@@ -37,6 +37,7 @@ export default function Online() {
   const [voted, setVoted] = useState("");
   const [guess, setGuess] = useState("");
   const [pending, setPending] = useState(false);
+  const queue = useRef<Promise<unknown>>(Promise.resolve());
   const [online, setOnline] = useState<string[]>([]);
   const [now, setNow] = useState(Date.now());
 
@@ -90,9 +91,18 @@ export default function Online() {
       undercover: room.undercover, target: room.target, maxRevotes: room.max_revotes, showVotes: room.show_votes });
   }, [room, me, categoryIds]);
 
+  const saveSettings = (patch: object) => {
+    const next: any = { categoryIds: room.category_ids, imposters: room.imposters, difficulty: room.difficulty,
+      undercover: room.undercover, target: room.target, maxRevotes: room.max_revotes, showVotes: room.show_votes, ...patch };
+    setRoom((r: any) => ({ ...r, imposters: next.imposters, difficulty: next.difficulty, undercover: next.undercover,
+      target: next.target, max_revotes: next.maxRevotes, show_votes: next.showVotes }));
+    queue.current = queue.current.then(() => callRoom({ action: "settings", roomId, ...next }))
+      .catch(e => setError((e as Error).message));
+  };
   const run = async (body: object) => {
     try {
       setError(""); setPending(true);
+      await queue.current; // let settings changes reach the server first
       const res = await callRoom(body);
       if (res.roomId) { await AsyncStorage.setItem("room", res.roomId); setRoomId(res.roomId); }
       return true;
@@ -129,7 +139,6 @@ export default function Online() {
     <Screen title="Play online" tone="blue">
       <ScrollView contentContainerStyle={s.page} keyboardShouldPersistTaps="handled">
         {!!error && <Text style={s.error}>{error}</Text>}
-        {pending && <Text style={s.text}>⏳ Sending…</Text>}
         {!roomId ? <>
           <TextInput style={s.input} value={name} onChangeText={setName} placeholder="Your name" maxLength={16} />
           <View style={s.wrap}>{AVATARS.map(a => button(a, () => setAvatar(a), a === avatar))}</View>
@@ -153,8 +162,7 @@ export default function Online() {
               target: room.target, maxRevotes: room.max_revotes, showVotes: room.show_votes }}
             onChange={patch => patch.categoryIds
               ? set({ categoryIds: [...categoryIds.filter(id => !DEFAULT_CATEGORIES.some(c => c.id === id)), ...patch.categoryIds] })
-              : run({ action: "settings", roomId, categoryIds: room.category_ids, imposters: room.imposters, difficulty: room.difficulty,
-              undercover: room.undercover, target: room.target, maxRevotes: room.max_revotes, showVotes: room.show_votes, ...patch })} />}
+              : saveSettings(patch)} />}
           {!!notice && <Text selectable style={s.text}>{notice}</Text>}
           {members.map(m => <Text key={m.user_id} style={s.text}>{m.avatar} {m.name}{m.user_id === room?.host_id ? " (host)" : ""}: {m.ready ? "ready" : "not ready"}{online.includes(m.user_id) ? " 🟢" : " ⚪ away"}</Text>)}
           {!!room && !isHost && !!online.length && !online.includes(room.host_id) &&
