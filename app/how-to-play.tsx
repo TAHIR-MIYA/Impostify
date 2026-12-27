@@ -1,40 +1,37 @@
-import { router } from "expo-router";
-import { View, Text, StyleSheet, Pressable, ScrollView } from "react-native";
+import { ScrollView, StyleSheet, Text, View } from "react-native";
 import { Screen } from "@/components/Screen";
-import { Ionicons } from "@expo/vector-icons";
 import { COLORS } from "@/theme";
 
-const steps = [
-  ["1", "Get your secret role", "Everyone sees the same secret word except the imposters, who receive a vague hint."],
-  ["2", "Give clues", "Take turns giving clues without saying the secret word out loud."],
-  ["3", "Discuss and vote", "Talk it out, then vote for the players you think are imposters."],
-  ["4", "Reveal the result", "Normal players win when every imposter is eliminated. An imposter can still win by guessing the word after being caught."]
+const SECTIONS = [
+  ["🎯 The idea", "Everyone gets the same secret word except the imposter. The imposter sees the category and a vague hint, and has to blend in."],
+  ["1. Set up", "Add 3 to 15 players, pick categories, difficulty and the number of imposters. Online, one person creates a room and others join with the code or invite link."],
+  ["2. See your role", "On one phone, pass it around. Press and hold to see your card, let go to hide it. Don’t let others peek."],
+  ["3. Give clues", "Take turns saying one clue about the word. Too vague looks suspicious. Too clear helps the imposter."],
+  ["4. Vote", "Vote for who you think the imposter is. You can’t vote for yourself. A tie means a revote. If it stays tied, a tied imposter escapes."],
+  ["5. Last guess", "If every imposter is caught, they get one shared guess at the word. A correct guess wins it for them."],
+  ["⭐ Points", "+2 for voting for an imposter. +3 to each imposter for escaping or guessing the word."],
+  ["🥸 Undercover mode", "The imposter gets a similar word instead of a hint, and nobody is told who it is, not even the imposter. Listen for clues that don’t quite fit."],
+  ["👑 Game night", "Set a target of 10, 15 or 20 points, or play with no limit. When someone reaches the target, or you end the night, awards are shown: top score, best liar, sharpest detective and most suspected."]
 ];
 
-export default function HowToPlayScreen() {
+export default function HowToPlay() {
   return (
     <Screen title="How to play" tone="blue">
-      <ScrollView contentContainerStyle={styles.container}>
-        <Text style={styles.copy}>A little bluffing goes a long way.</Text>
-        {steps.map(([number, title, body]) => (
-          <View key={number} style={styles.step}>
-            <View style={styles.number}><Text style={styles.numberText}>{number}</Text></View>
-            <View style={{ flex: 1 }}><Text style={styles.stepTitle}>{title}</Text><Text style={styles.stepCopy}>{body}</Text></View>
+      <ScrollView contentContainerStyle={s.page}>
+        {SECTIONS.map(([title, text]) => (
+          <View key={title} style={s.card}>
+            <Text style={s.title}>{title}</Text>
+            <Text style={s.text}>{text}</Text>
           </View>
         ))}
       </ScrollView>
     </Screen>
   );
 }
-const styles = StyleSheet.create({
-  safe: { flex: 1, backgroundColor: COLORS.background },
-  container: { padding: 24, gap: 18 },
-  back: { width: 44, height: 44, borderRadius: 14, backgroundColor: "#262044", alignItems: "center", justifyContent: "center", marginBottom: 15 },
-  title: { color: COLORS.ink, fontSize: 36, fontWeight: "900" },
-  copy: { color: COLORS.muted, fontSize: 15, marginTop: -10, marginBottom: 8 },
-  step: { flexDirection: "row", gap: 14, backgroundColor: "#262044", borderRadius: 18, padding: 16 },
-  number: { width: 36, height: 36, borderRadius: 13, backgroundColor: "#EEE9FF", alignItems: "center", justifyContent: "center" },
-  numberText: { color: COLORS.purple, fontWeight: "900", fontSize: 16 },
-  stepTitle: { color: COLORS.ink, fontWeight: "900", fontSize: 15 },
-  stepCopy: { color: COLORS.muted, fontSize: 13, lineHeight: 20, marginTop: 5 }
+
+const s = StyleSheet.create({
+  page: { padding: 18, gap: 12 },
+  card: { backgroundColor: "#262044", borderRadius: 20, padding: 16, gap: 6 },
+  title: { color: COLORS.ink, fontSize: 18, fontWeight: "900" },
+  text: { color: COLORS.ink, fontSize: 16, lineHeight: 24 }
 });
