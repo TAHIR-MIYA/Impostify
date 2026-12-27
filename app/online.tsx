@@ -17,7 +17,7 @@ const WEB_URL = process.env.EXPO_PUBLIC_WEB_URL ?? "https://impostify-rust.verce
 export default function Online() {
   const invited = useLocalSearchParams<{ code?: string }>().code?.toUpperCase().slice(0, 6) ?? "";
   const [notice, setNotice] = useState("");
-  const { categoryIds, imposters, profile, difficulty, set } = useGame();
+  const { categoryIds, imposters, profile, difficulty, undercover, set } = useGame();
   const [roomId, setRoomId] = useState("");
   const [room, setRoom] = useState<any>(null);
   const [members, setMembers] = useState<any[]>([]);
@@ -111,16 +111,17 @@ export default function Online() {
           <View style={s.wrap}>{AVATARS.map(a => button(a, () => setAvatar(a), a === avatar))}</View>
           <Text style={s.text}>Word difficulty (for a room you create)</Text>
           <View style={s.wrap}>{(["all", "easy", "medium", "hard"] as const).map(d => button(d, () => set({ difficulty: d }), d === difficulty))}</View>
+          {button(`Undercover mode: ${undercover ? "on" : "off"}`, () => set({ undercover: !undercover }), undercover)}
           {button("Create room", () => {
             const all = DEFAULT_CATEGORIES.map(c => c.id), chosen = categoryIds.filter(id => all.includes(id));
-            run({ action: "create", name, avatar, categoryIds: chosen.length ? chosen : all, imposters, difficulty });
+            run({ action: "create", name, avatar, categoryIds: chosen.length ? chosen : all, imposters, difficulty, undercover });
           })}
           <TextInput style={s.input} value={code} onChangeText={setCode} placeholder="Room code" autoCapitalize="characters" maxLength={6} />
           {button("Join room", () => name.trim() ? run({ action: "join", name, avatar, code }) : setError("Enter your name first"))}
           {!!invited && <Text style={s.text}>You’re invited to room {invited}. Enter your name and tap Join room.</Text>}
         </> : <>
           <Text style={s.title}>Room {room?.code}</Text>
-          <Text style={s.text}>Difficulty: {room?.difficulty ?? "all"}</Text>
+          <Text style={s.text}>Difficulty: {room?.difficulty ?? "all"}{room?.undercover ? " · Undercover" : ""}</Text>
           {room?.status === "lobby" && button("📨 Invite friends", invite)}
           {!!notice && <Text selectable style={s.text}>{notice}</Text>}
           {members.map(m => <Text key={m.user_id} style={s.text}>{m.avatar} {m.name}{m.user_id === room?.host_id ? " (host)" : ""}: {m.ready ? "ready" : "not ready"}{online.includes(m.user_id) ? " 🟢" : " ⚪ away"}</Text>)}
@@ -147,14 +148,14 @@ export default function Online() {
             })}
             {isHost && button("Close voting now", () => run({ action: "closeVoting", roomId }), false)}
           </>}
-          {room?.status === "guess" && (secret?.imposter ? <>
+          {room?.status === "guess" && (view.out.includes(me) ? <>
             <TextInput style={s.input} value={guess} onChangeText={setGuess} placeholder="Guess the secret word" maxLength={60} />
             {button("Lock in guess", () => run({ action: "guess", roomId, word: guess }))}
           </> : <Text style={s.text}>The imposters were caught and get one guess.</Text>)}
           {room?.status === "done" && <Drumroll>
             <Confetti />
             <Text style={s.title}>{view.result === "normal" ? "The crew wins!" : "Imposters win!"}</Text>
-            <Text style={s.text}>Word: {view.word}. Imposters: {view.imposterIds.map(who).join(", ")}</Text>
+            <Text style={s.text}>Word: {view.word}.{view.decoy ? ` Undercover word: ${view.decoy}.` : ""} Imposters: {view.imposterIds.map(who).join(", ")}</Text>
             {scores.map(x => <Text key={x.user_id} style={s.text}>{who(x.user_id)}: {x.points} (+{view.points[x.user_id] ?? 0})</Text>)}
             {isHost && button("Play again", async () => { if (await run({ action: "again", roomId })) await run({ action: "start", roomId }); })}
             {isHost && button("Back to lobby", () => run({ action: "again", roomId }), false)}

@@ -15,6 +15,7 @@ type State = {
   difficulty: "all" | "easy" | "medium" | "hard";
   profile: { name: string; avatar: string };
   music: boolean;
+  undercover: boolean;
   set: (patch: Partial<State>) => void;
   start: () => void;
 };
@@ -22,6 +23,7 @@ type State = {
 export const useGame = create<State>()(persist((set, get) => ({
   players: [], categoryIds: ["food", "animals"], imposters: 1, custom: [], used: [], round: null,
   seconds: 120, maxRevotes: 1, anonymous: true, scores: {},
+  undercover: false,
   music: true,
   profile: { name: "", avatar: "🦊" },
   difficulty: "all",
@@ -30,7 +32,7 @@ export const useGame = create<State>()(persist((set, get) => ({
   set: patch => set(patch),
   start: () => {
     const s = get();
-    const round = createRound(s.players.map(p => p.id), [...WORDS, ...s.custom].filter(w => s.difficulty === "all" || (w.difficulty ?? "medium") === s.difficulty), s.categoryIds, s.imposters, s.used);
+    const round = createRound(s.players.map(p => p.id), [...WORDS, ...s.custom].filter(w => s.difficulty === "all" || (w.difficulty ?? "medium") === s.difficulty), s.categoryIds, s.imposters, s.used, Math.random, s.undercover);
     set({ round, used: [...s.used, round.word.id].slice(-60) });
   }
 }), {

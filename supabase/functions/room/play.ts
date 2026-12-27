@@ -9,7 +9,7 @@ export async function play(db: any, userId: string, b: { action: string; roomId:
   if (!room || !game) throw new Refused("Game not found");
   const { data: dealt } = await db.from("game_players").select("user_id, secret").eq("game_id", game.id);
   const ids: string[] = dealt.map((d: any) => d.user_id);
-  const imposters: string[] = dealt.filter((d: any) => d.secret.imposter).map((d: any) => d.user_id);
+  const imposters: string[] = game.imposter_ids ?? dealt.filter((d: any) => d.secret.imposter).map((d: any) => d.user_id);
   if (!ids.includes(userId)) throw new Refused("You are not in this game");
   const host = () => { if (room.host_id !== userId) throw new Refused("Only the host can do that"); };
   // Moves the room on only if nobody else has moved it first.
@@ -21,7 +21,7 @@ export async function play(db: any, userId: string, b: { action: string; roomId:
     const { data: old } = await db.from("scores").select().eq("room_id", room.id);
     const rows = ids.map(id => ({ room_id: room.id, user_id: id, points: (old.find((s: any) => s.user_id === id)?.points ?? 0) + points[id] }));
     await db.from("scores").upsert(rows);
-    await db.from("rooms").update({ status: "done", view: { ...room.view, result, word: game.word, imposterIds: imposters, points } }).eq("id", room.id);
+    await db.from("rooms").update({ status: "done", view: { ...room.view, result, word: game.word, decoy: game.decoy, imposterIds: imposters, points } }).eq("id", room.id);
   };
 
   const count = async () => {

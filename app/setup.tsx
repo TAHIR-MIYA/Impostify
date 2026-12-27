@@ -11,7 +11,7 @@ import { useGame } from "@/store/useGame";
 const AVATARS = [..."🐶🐱🦊🐼🐸🦁🐯🐨🐵🦉🐙🦄🐲🐧🐢🤖👾👽🧙🧚🧛🧜🦸🥷🤠🥸🤡👻🎃⭐🌈🔥"];
 
 export default function SetupScreen() {
-  const { players, categoryIds, imposters, custom, difficulty, cats, seconds, maxRevotes, anonymous, set, start } = useGame();
+  const { players, categoryIds, imposters, custom, undercover, difficulty, cats, seconds, maxRevotes, anonymous, set, start } = useGame();
   const [name, setName] = useState("");
   const [avatar, setAvatar] = useState(AVATARS[0]);
   const [error, setError] = useState("");
@@ -49,6 +49,7 @@ export default function SetupScreen() {
         </View>
         {chip("manage", "Manage my words", false, () => router.push("/custom-words"))}
         {chip("board", "Scoreboard", false, () => router.push("/scoreboard"))}
+        {chip("under", `Undercover mode: ${undercover ? "on" : "off"}`, undercover, () => set({ undercover: !undercover }))}
         <Text style={s.title}>Difficulty</Text>
         <View style={s.wrap}>{(["all", "easy", "medium", "hard"] as const).map(d => chip(`d${d}`, d, d === difficulty, () => set({ difficulty: d })))}</View>
         <Text style={s.title}>Imposters</Text>

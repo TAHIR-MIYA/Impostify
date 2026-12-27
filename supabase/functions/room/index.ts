@@ -9,7 +9,7 @@ const cors = { "Access-Control-Allow-Origin": "*", "Access-Control-Allow-Headers
 const reply = (body: unknown, status = 200) => Response.json(body, { status, headers: cors });
 const who = { name: z.string().trim().min(1).max(16), avatar: z.string().min(1).max(8) };
 const Body = z.discriminatedUnion("action", [
-  z.object({ action: z.literal("create"), ...who, categoryIds: z.array(z.string()).min(1).max(30), imposters: z.number().int().min(1).max(3), difficulty: z.enum(["all", "easy", "medium", "hard"]).default("all") }),
+  z.object({ action: z.literal("create"), ...who, categoryIds: z.array(z.string()).min(1).max(30), imposters: z.number().int().min(1).max(3), difficulty: z.enum(["all", "easy", "medium", "hard"]).default("all"), undercover: z.boolean().default(false) }),
   z.object({ action: z.literal("join"), ...who, code: z.string().length(6) }),
   z.object({ action: z.literal("start"), roomId: z.string().uuid() }),
   z.object({ action: z.enum(["openVoting", "closeVoting", "again"]), roomId: z.string().uuid() }),
@@ -18,19 +18,22 @@ const Body = z.discriminatedUnion("action", [
 ]);
 const rng = () => crypto.getRandomValues(new Uint32Array(1))[0] / 2 ** 32;
 
-Deno.serve(async req => {
+async function handle(req: Request, stats: { queries: number; action: string }) {
   if (req.method === "OPTIONS") return new Response("ok", { headers: cors });
-  const db = createClient(Deno.env.get("SUPABASE_URL")!, Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!);
+  const db = createClient(Deno.env.get("SUPABASE_URL")!, Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!, {
+    global: { fetch: (input, init) => { if (String(input).includes("/rest/v1/")) stats.queries++; return fetch(input, init); } }
+  });
   const token = req.headers.get("Authorization")?.replace("Bearer ", "") ?? "";
   const { data: { user } } = await db.auth.getUser(token);
   if (!user) return reply({ error: "Sign in first" }, 401);
   const parsed = Body.safeParse(await req.json().catch(() => null));
   if (!parsed.success) return reply({ error: "Invalid request" }, 400);
   const b = parsed.data;
+  stats.action = b.action;
 
   if (b.action === "create") {
     for (let i = 0; i < 5; i++) {
-      const { data, error } = await db.from("rooms").insert({ code: makeCode(rng), host_id: user.id, category_ids: b.categoryIds, imposters: b.imposters, difficulty: b.difficulty }).select().single();
+      const { data, error } = await db.from("rooms").insert({ code: makeCode(rng), host_id: user.id, category_ids: b.categoryIds, imposters: b.imposters, difficulty: b.difficulty, undercover: b.undercover }).select().single();
       if (error) continue;
       const joined = await db.from("room_players").insert({ room_id: data.id, user_id: user.id, name: b.name, avatar: b.avatar, ready: true });
       return joined.error ? reply({ error: "Could not join the room" }, 500) : reply({ roomId: data.id });
@@ -62,8 +65,8 @@ Deno.serve(async req => {
   const lock = await db.from("rooms").update({ status: "starting" }).eq("id", room.id).eq("status", "lobby").select();
   if (!lock.data?.length) return reply({ error: "Already started" }, 409);
   try {
-    const round = createRound(members.map(m => m.user_id), WORDS.filter(w => room.difficulty === "all" || w.difficulty === room.difficulty), room.category_ids, room.imposters, [], rng);
-    const game = await db.from("games").insert({ room_id: room.id, word: round.word.word, slots: room.imposters }).select().single();
+    const round = createRound(members.map(m => m.user_id), WORDS.filter(w => room.difficulty === "all" || w.difficulty === room.difficulty), room.category_ids, room.imposters, [], rng, room.undercover);
+    const game = await db.from("games").insert({ room_id: room.id, word: round.word.word, slots: room.imposters, imposter_ids: round.imposterIds, decoy: round.decoy ?? null }).select().single();
     if (game.error) throw game.error;
     const dealt = await db.from("game_players").insert(members.map(m => ({ game_id: game.data.id, room_id: room.id, user_id: m.user_id, secret: roleFor(round, m.user_id) })));
     if (dealt.error) throw dealt.error;
@@ -73,4 +76,11 @@ Deno.serve(async req => {
     await db.from("rooms").update({ status: "lobby" }).eq("id", room.id);
     return reply({ error: "Could not start the game" }, 500);
   }
+}
+
+Deno.serve(async req => {
+  const stats = { queries: 0, action: "none" };
+  const res = await handle(req, stats);
+  if (req.method !== "OPTIONS") console.log(`action=${stats.action} queries=${stats.queries} status=${res.status}`);
+  return res;
 });

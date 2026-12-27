@@ -102,7 +102,7 @@ export default function Game() {
         {phase === "done" && <Drumroll>
           <Confetti />
           {title(result === "normal" ? "The crew wins!" : "Imposters win!")}
-          <Text style={s.text}>The word was {round.word.word}. Imposters: {round.imposterIds.map(name).join(", ")}</Text>
+          <Text style={s.text}>The word was {round.word.word}.{round.decoy ? ` Undercover word: ${round.decoy}.` : ""} Imposters: {round.imposterIds.map(name).join(", ")}</Text>
           {log.map((line, i) => <Text key={i} style={s.text}>{line}</Text>)}
           {title("Scoreboard")}
           {[...players].sort((a, b) => (stats[statKey(b.name)]?.points ?? 0) - (stats[statKey(a.name)]?.points ?? 0)).map(p =>
