@@ -36,6 +36,7 @@ export default function Online() {
   const [pick, setPick] = useState("");
   const [voted, setVoted] = useState("");
   const [guess, setGuess] = useState("");
+  const [pending, setPending] = useState(false);
   const [online, setOnline] = useState<string[]>([]);
   const [now, setNow] = useState(Date.now());
 
@@ -82,11 +83,12 @@ export default function Online() {
 
   const run = async (body: object) => {
     try {
-      setError("");
+      setError(""); setPending(true);
       const res = await callRoom(body);
       if (res.roomId) { await AsyncStorage.setItem("room", res.roomId); setRoomId(res.roomId); }
       return true;
     } catch (e) { setError((e as Error).message); return false; }
+    finally { setPending(false); }
   };
   const invite = async () => {
     const link = `${WEB_URL}/?code=${room.code}`;
@@ -103,7 +105,7 @@ export default function Online() {
     setRoomId(""); setRoom(null); setSecret(null); setMembers([]);
   };
   const button = (label: string, press: () => void, on = true) => (
-    <Pressable key={label} onPress={press} style={[s.button, !on && s.plain]}><Text style={[s.text, on && s.white]}>{label}</Text></Pressable>
+    <Pressable key={label} onPress={press} disabled={pending} style={[s.button, !on && s.plain]}><Text style={[s.text, on && s.white]}>{label}</Text></Pressable>
   );
   const mine = members.find(m => m.user_id === me);
   const view = room?.view ?? {};
@@ -118,6 +120,7 @@ export default function Online() {
     <Screen title="Play online" tone="blue">
       <ScrollView contentContainerStyle={s.page} keyboardShouldPersistTaps="handled">
         {!!error && <Text style={s.error}>{error}</Text>}
+        {pending && <Text style={s.text}>⏳ Sending…</Text>}
         {!roomId ? <>
           <TextInput style={s.input} value={name} onChangeText={setName} placeholder="Your name" maxLength={16} />
           <View style={s.wrap}>{AVATARS.map(a => button(a, () => setAvatar(a), a === avatar))}</View>
@@ -144,6 +147,7 @@ export default function Online() {
           {!!room && !isHost && !!online.length && !online.includes(room.host_id) &&
             button("Host is away. Become host", async () => { await supabase?.rpc("claim_host", { r: roomId }); })}
           {room?.status === "lobby" && mine && button(mine.ready ? "Not ready" : "I’m ready", async () => {
+            setMembers(list => list.map(m => m.user_id === me ? { ...m, ready: !mine.ready } : m));
             await supabase?.from("room_players").update({ ready: !mine.ready }).eq("room_id", roomId).eq("user_id", me);
           })}
           {room?.status === "lobby" && room.host_id === me && button("Start game", () => run({ action: "start", roomId }))}
@@ -160,7 +164,8 @@ export default function Online() {
               .filter((id: string) => id !== me && !view.out.includes(id) && (!view.ballot || view.tied.includes(id)))
               .map((id: string) => button(who(id), () => setPick(id), pick === id))}
             {voted !== ballotKey && !!pick && button("Confirm vote", async () => {
-              if (await run({ action: "vote", roomId, target: pick, ballot: view.ballot })) { setVoted(ballotKey); setPick(""); }
+              setVoted(ballotKey);
+              if (await run({ action: "vote", roomId, target: pick, ballot: view.ballot })) setPick(""); else setVoted("");
             })}
             {isHost && button("Close voting now", () => run({ action: "closeVoting", roomId }), false)}
           </>}

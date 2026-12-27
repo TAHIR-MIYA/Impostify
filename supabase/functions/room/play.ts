@@ -5,8 +5,10 @@ type Result = "survived" | "guessed" | "normal";
 export class Refused extends Error {}
 
 export async function play(db: any, userId: string, b: { action: string; roomId: string; target?: string; word?: string; ballot?: number }) {
-  const { data: room } = await db.from("rooms").select().eq("id", b.roomId).maybeSingle();
-  const { data: game } = await db.from("games").select().eq("room_id", b.roomId).order("created_at", { ascending: false }).limit(1).maybeSingle();
+  const [{ data: room }, { data: game }] = await Promise.all([
+    db.from("rooms").select().eq("id", b.roomId).maybeSingle(),
+    db.from("games").select().eq("room_id", b.roomId).order("created_at", { ascending: false }).limit(1).maybeSingle()
+  ]);
   if (!room || !game) throw new Refused("Game not found");
   const { data: dealt } = await db.from("game_players").select("user_id, secret").eq("game_id", game.id);
   const ids: string[] = dealt.map((d: any) => d.user_id);

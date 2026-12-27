@@ -14,7 +14,11 @@ export async function callRoom(body: object): Promise<{ roomId?: string }> {
     const { error } = await supabase.auth.signInAnonymously();
     if (error) throw error;
   }
-  const { data, error } = await supabase.functions.invoke("room", { body });
+  const { data, error } = await supabase.functions.invoke("room", {
+    body,
+    // Running the function next to the database makes its queries much faster.
+    region: process.env.EXPO_PUBLIC_SUPABASE_REGION as any
+  });
   if (error) throw new Error((await error.context?.json?.().catch(() => null))?.error ?? error.message);
   return data;
 }
