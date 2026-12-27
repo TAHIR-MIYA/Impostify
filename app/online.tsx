@@ -13,6 +13,7 @@ import { DEFAULT_CATEGORIES } from "@/data/categories";
 import { RoomSettings } from "@/components/RoomSettings";
 import { WordPicker } from "@/components/WordPicker";
 import { applyRound } from "@/engine/stats";
+import { RoleCard } from "@/components/RoleCard";
 import { useGame } from "@/store/useGame";
 
 const AVATARS = ["🐱", "🦊", "🐼", "🤖", "👽", "🧙", "🦄", "🐸"];
@@ -28,7 +29,6 @@ export default function Online() {
   const [members, setMembers] = useState<any[]>([]);
   const [me, setMe] = useState("");
   const [secret, setSecret] = useState<any>(null);
-  const [shown, setShown] = useState(false);
   const [name, setName] = useState(profile.name);
   const [code, setCode] = useState(invited);
   const [avatar, setAvatar] = useState(profile.avatar);
@@ -52,7 +52,7 @@ export default function Online() {
         db.from("room_players").select().eq("room_id", roomId).order("joined_at")
       ]);
       setMe(auth.session?.user.id ?? ""); setRoom(r.data); setMembers(p.data ?? []);
-      if (r.data?.status === "lobby") { setSecret(null); setShown(false); setPick(""); setVoted(""); setGuess(""); }
+      if (r.data?.status === "lobby") { setSecret(null); setPick(""); setVoted(""); setGuess(""); }
       else {
         const own = await db.from("game_players").select("secret").eq("room_id", roomId).order("created_at", { ascending: false }).limit(1).maybeSingle();
         setSecret(own.data?.secret ?? null);
@@ -164,8 +164,7 @@ export default function Online() {
             await supabase?.from("room_players").update({ ready: !mine.ready }).eq("room_id", roomId).eq("user_id", me);
           })}
           {room?.status === "lobby" && room.host_id === me && button("Start game", () => run({ action: "start", roomId }))}
-          {secret && button(shown ? "Hide my role" : "Show my role", () => setShown(!shown))}
-          {secret && shown && <Text style={s.title}>{secret.imposter ? `Imposter. Hint: ${secret.hint}` : secret.word}</Text>}
+          {secret && room?.status !== "done" && <RoleCard key={view.endsAt} role={secret} />}
           {room?.status === "playing" && <>
             <Text style={s.text}>Give your clues, then the host opens voting.</Text>
             {!!view.endsAt && <Text style={s.title}>{Math.max(0, Math.ceil((view.endsAt - now) / 1000))}s</Text>}
