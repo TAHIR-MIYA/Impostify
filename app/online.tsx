@@ -81,6 +81,15 @@ export default function Online() {
     state.set({ onlineStats: applyRound(state.onlineStats, people, v.imposterIds, v.points, v.result === "normal"), seenRounds: [...state.seenRounds, key].slice(-100) });
   }, [room, members]);
 
+  // In the lobby, the host's Categories screen is the source of truth for the room.
+  useEffect(() => {
+    if (room?.status !== "lobby" || room.host_id !== me) return;
+    const chosen = DEFAULT_CATEGORIES.map(c => c.id).filter(id => categoryIds.includes(id));
+    if (!chosen.length || [...chosen].sort().join() === [...room.category_ids].sort().join()) return;
+    run({ action: "settings", roomId, categoryIds: chosen, imposters: room.imposters, difficulty: room.difficulty,
+      undercover: room.undercover, target: room.target, maxRevotes: room.max_revotes, showVotes: room.show_votes });
+  }, [room, me, categoryIds]);
+
   const run = async (body: object) => {
     try {
       setError(""); setPending(true);
@@ -137,10 +146,13 @@ export default function Online() {
           <Text style={s.title}>Room {room?.code}</Text>
           <Text style={s.text}>Difficulty: {room?.difficulty ?? "all"}{room?.undercover ? " · Undercover" : ""}</Text>
           {room?.status === "lobby" && button("📨 Invite friends", invite)}
+          {room?.status === "lobby" && isHost && button("🗂️ Open Categories screen", () => router.push("/categories"), false)}
           {room?.status === "lobby" && isHost && <RoomSettings
-            value={{ categoryIds: room.category_ids, imposters: room.imposters, difficulty: room.difficulty, undercover: room.undercover,
+            value={{ categoryIds, imposters: room.imposters, difficulty: room.difficulty, undercover: room.undercover,
               target: room.target, maxRevotes: room.max_revotes, showVotes: room.show_votes }}
-            onChange={patch => run({ action: "settings", roomId, categoryIds: room.category_ids, imposters: room.imposters, difficulty: room.difficulty,
+            onChange={patch => patch.categoryIds
+              ? set({ categoryIds: [...categoryIds.filter(id => !DEFAULT_CATEGORIES.some(c => c.id === id)), ...patch.categoryIds] })
+              : run({ action: "settings", roomId, categoryIds: room.category_ids, imposters: room.imposters, difficulty: room.difficulty,
               undercover: room.undercover, target: room.target, maxRevotes: room.max_revotes, showVotes: room.show_votes, ...patch })} />}
           {!!notice && <Text selectable style={s.text}>{notice}</Text>}
           {members.map(m => <Text key={m.user_id} style={s.text}>{m.avatar} {m.name}{m.user_id === room?.host_id ? " (host)" : ""}: {m.ready ? "ready" : "not ready"}{online.includes(m.user_id) ? " 🟢" : " ⚪ away"}</Text>)}
