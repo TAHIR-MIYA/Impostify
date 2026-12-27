@@ -3,6 +3,7 @@ const { createJSONStorage, persist }: typeof import("zustand/middleware") = requ
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import { createRound, Round, Word } from "@/engine/round";
 import { WORDS } from "@/data/words";
+import type { Night } from "@/engine/awards";
 import type { Stats } from "@/engine/stats";
 import type { Player } from "@/types/game";
 
@@ -16,6 +17,7 @@ type State = {
   profile: { name: string; avatar: string };
   music: boolean;
   undercover: boolean;
+  target: number; night: Night;
   set: (patch: Partial<State>) => void;
   start: () => void;
 };
@@ -23,6 +25,7 @@ type State = {
 export const useGame = create<State>()(persist((set, get) => ({
   players: [], categoryIds: ["food", "animals"], imposters: 1, custom: [], used: [], round: null,
   seconds: 120, maxRevotes: 1, anonymous: true, scores: {},
+  target: 0, night: {},
   undercover: false,
   music: true,
   profile: { name: "", avatar: "🦊" },

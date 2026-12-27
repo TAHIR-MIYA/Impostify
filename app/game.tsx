@@ -1,10 +1,12 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Redirect, router } from "expo-router";
 import { Pressable, ScrollView, StyleSheet, Text, TextInput } from "react-native";
 import { Screen } from "@/components/Screen";
 import { COLORS } from "@/theme";
 import { allCaught, isCorrectGuess, roundPoints, tally, Votes } from "@/engine/match";
 import { applyRound, statKey } from "@/engine/stats";
+import { addRound, champions } from "@/engine/awards";
+import { NightCard } from "@/components/NightCard";
 import { Drumroll } from "@/components/Drumroll";
 import { Confetti } from "@/components/Effects";
 import { fx } from "@/services/fx";
@@ -13,7 +15,7 @@ import { useGame } from "@/store/useGame";
 type Result = "survived" | "guessed" | "normal";
 
 export default function Game() {
-  const { players, round, seconds, maxRevotes, anonymous, scores, stats, set } = useGame();
+  const { players, round, seconds, maxRevotes, anonymous, scores, stats, night, target, set } = useGame();
   const [phase, setPhase] = useState<"talk" | "vote" | "guess" | "done">("talk");
   const [time, setTime] = useState(seconds);
   const [speaker, setSpeaker] = useState(0);
@@ -31,6 +33,9 @@ export default function Game() {
   const [points, setPoints] = useState<Record<string, number>>({});
   const [log, setLog] = useState<string[]>([]);
 
+  const received = useRef<Record<string, number>>({});
+  const [ended, setEnded] = useState(false);
+
   useEffect(() => {
     if (phase !== "talk") return;
     const t = setInterval(() => setTime(v => Math.max(0, v - 1)), 1000);
@@ -46,6 +51,7 @@ export default function Game() {
     for (const id in earned) total[id] = (total[id] ?? 0) + earned[id];
     const seeded = { ...stats };
     for (const p of players) seeded[statKey(p.name)] ??= { name: p.name, points: scores[p.id] ?? 0, games: 0, wins: 0, imposterWins: 0, crewWins: 0 };
+    set({ night: addRound(night, players, round.imposterIds, earned, r !== "normal", voters, received.current) });
     set({ scores: total, stats: applyRound(seeded, players, round.imposterIds, earned, r === "normal") });
     setPoints(earned); setResult(r); setPhase("done");
   };
@@ -57,6 +63,7 @@ export default function Game() {
     if (voter + 1 < players.length) { setVotes(next); return setVoter(voter + 1); }
     const t = tally(next, slots);
     const allOut = [...out, ...t.out];
+    for (const id in t.counts) received.current[id] = (received.current[id] ?? 0) + t.counts[id];
     const voters = [...new Set([...correct, ...Object.keys(next).filter(v => round.imposterIds.includes(next[v]))])];
     setLog([...log, ...Object.entries(t.counts).map(([id, n]) =>
       `${name(id)}: ${n}` + (anonymous ? "" : ` (${Object.keys(next).filter(v => next[v] === id).map(name).join(", ")})`))]);
@@ -104,14 +111,21 @@ export default function Game() {
           {title(result === "normal" ? "The crew wins!" : "Imposters win!")}
           <Text style={s.text}>The word was {round.word.word}.{round.decoy ? ` Undercover word: ${round.decoy}.` : ""} Imposters: {round.imposterIds.map(name).join(", ")}</Text>
           {log.map((line, i) => <Text key={i} style={s.text}>{line}</Text>)}
-          {title("Scoreboard")}
-          {[...players].sort((a, b) => (stats[statKey(b.name)]?.points ?? 0) - (stats[statKey(a.name)]?.points ?? 0)).map(p =>
-            <Text key={p.id} style={s.text}>{name(p.id)}: {stats[statKey(p.name)]?.points ?? 0} (+{points[p.id] ?? 0})</Text>)}
-          {button("Play again, same players", () => {
-            try { useGame.getState().start(); router.replace("/reveal"); }
-            catch { router.replace("/setup"); }
-          })}
-          {button("Change setup", () => { set({ round: null }); router.replace("/setup"); }, false)}
+          {champions(night, target).length > 0 && title(`👑 ${champions(night, target).join(" and ")} won the night!`)}
+          {title("Tonight")}
+          {Object.values(night).sort((x, y) => y.points - x.points).map(p =>
+            <Text key={p.name} style={s.text}>{p.name}: {p.points}{target ? ` / ${target}` : ""}</Text>)}
+          {(ended || champions(night, target).length > 0) ? <>
+            <NightCard night={night} />
+            {button("Start a new night", () => { set({ night: {}, round: null }); router.replace("/setup"); })}
+          </> : <>
+            {button("Play again, same players", () => {
+              try { useGame.getState().start(); router.replace("/reveal"); }
+              catch { router.replace("/setup"); }
+            })}
+            {button("End game night", () => setEnded(true), false)}
+            {button("Change setup", () => { set({ round: null }); router.replace("/setup"); }, false)}
+          </>}
         </Drumroll>}
       </ScrollView>
     </Screen>
