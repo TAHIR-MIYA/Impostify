@@ -12,7 +12,8 @@
       "expo-font"
     ],
     "web": {
-      "bundler": "metro"
+      "bundler": "metro",
+      "favicon": "./assets/images/favicon.png"
     },
     "android": {
       "package": "com.yourname.impostify",
@@ -33,6 +34,13 @@
             "DEFAULT"
           ]
         }
+      ],
+      "adaptiveIcon": {
+        "foregroundImage": "./assets/images/adaptive-icon.png",
+        "backgroundColor": "#3B1F7A"
+      },
+      "blockedPermissions": [
+        "android.permission.RECORD_AUDIO"
       ]
     },
     "extra": {
@@ -48,6 +56,7 @@
       "runtimeVersion": {
         "policy": "appVersion"
       }
-    }
+    },
+    "icon": "./assets/images/icon.png"
   }
 }
